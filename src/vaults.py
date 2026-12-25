@@ -1,6 +1,11 @@
 # smooth vaults under every marble run. exec'd inside castle4.py (uses its names).
 # Each support carries a smooth flared trumpet; the underside never lies flatter than MA from vertical on the way to its support.
-sm=lambda deg:1/np.tan(np.radians(deg)); RO_={}; 
+sm=lambda deg:1/np.tan(np.radians(deg)); RO_={}; CUTS=(0.,-57.)      # the prints are split here: no slim column may straddle a cut
+along=lambda k,q:abs(Nn(k,q)[1])>.8      # road runs along the cuts
+oncut=lambda y,h:any(abs(y-c_)<h+1.6 for c_ in CUTS)
+MIN_=sm(50)      # tall arches use their spare height: as steep as 50 degrees from vertical, never flatter than 67
+ms_=lambda room,R:float(np.clip((room-1.6)/max(R,1e-3),sm(67),MIN_))
+
 for k in('p0','p1','p2','ret'):
     w=T_[k]; sl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(w[:,:2],axis=0),axis=1))]; tn=np.gradient(w[:,:2],axis=0); tn/=np.linalg.norm(tn,axis=1)[:,None]; RO_[k]=(w,sl,tn)
 W_=lambda k,q:np.array([np.interp(q,RO_[k][1],RO_[k][0][:,j]) for j in range(3)])
@@ -51,7 +56,7 @@ HO=[(-125,-66,-70.5,-46),(-118.9,-111.1,-48,-25),(-92,-52,-4.3,14.4),(59,67,-12,
 inland=lambda x,y:LXa+1.5<x<LXb-1 and -74<y<-40
 ground=lambda x,y,b=4.4:LZ if inland(x,y) else None if any(x+b>a0 and x-b<a1 and y+b>b0 and y-b<b1 for a0,a1,b0,b1 in HO) else FL
 free=lambda x,y,z:min([z+KE-(zt+4.9) for zt,d in below(x,y,z,8.)] or [40.])       # height between this road's keel and the balls under it
-GR=dict(rail=24.,deck=27.); MXR,MXD=30.,34.; M60=sm(67); ED=2.2
+GR=dict(rail=24.,deck=27.); MXR,MXD=37.,34.; M60=sm(67); ED=2.2
 def chain(cand,target,mx,q0,q1,brk=500.):      # evenly spaced choice among the places where a pier can stand; cand = [(q,extra cost,data)]
     cand=sorted(cand,key=lambda c:c[0]); n=len(cand)
     if not n: return []
@@ -69,13 +74,13 @@ for k in RO_:
     w,sl,_=RO_[k]; L=sl[-1]-(13. if k in('p2','ret') else 0); q0={'p0':28.,'p1':15.}.get(k,1.); pc=[]; meta=[]
     for q in np.arange(q0+1,L-1,1.):      # both rails of the road straight below
         p,n=W_(k,q),Nn(k,q); xy=[p[:2]+n[:2]*LT*sd for sd in(-1,1)]; t=[drop(*a,p[2]) for a in xy]
-        if all(a and a[0]=='rail' for a in t) and abs(t[0][1]-t[1][1])<3: meta.append((q,xy,t,p)); pc+=[(*a,2.6,b[1],p[2]-5,(angq(k,q),H1,H2)) for a,b in zip(xy,t)]
+        if all(a and a[0]=='rail' for a in t) and abs(t[0][1]-t[1][1])<3 and not any(oncut(a[1],H2 if along(k,q) else H1) for a in xy): meta.append((q,xy,t,p)); pc+=[(*a,2.6,b[1],p[2]-5,(angq(k,q),H1,H2)) for a,b in zip(xy,t)]
     f=hit(pc[::1],EVs) if pc else []; good=[(m[0],0.,m) for i,m in enumerate(meta) if max(f[2*i]*(pc[2*i][4]-pc[2*i][3]),f[2*i+1]*(pc[2*i+1][4]-pc[2*i+1][3]))<.05]
     pr=chain(good,GR['rail'],MXR,q0,L) if len(good)>14 else []; cq=np.array([c[0] for c in pr])
     hs_=np.array([c[2][3][2]-np.mean([t[1] for t in c[2][2]])+1.5 for c in pr])
     for i,(q,_,(qq,xy,t,p)) in enumerate(pr):
-        near=np.abs(cq-q)<30; h=hs_[near].mean(); gl=q-cq[i-1] if i and q-cq[i-1]<=MXR else None; gr=cq[i+1]-q if i+1<len(pr) and cq[i+1]-q<=MXR else None; Gm=max([g for g in np.diff(cq) if g<=MXR]+[18.]); Rm=np.hypot(Gm/2-H1,LT-H2); c=float(np.clip(hs_[near].min()-10.6-M60*Rm,.3,3.))
-        for a,b in zip(xy,t): fans.append((k,q,a,(H1,H2),M60*Rm+c,Rm,gl,gr,b[1]+1.5)); RC.append((a,b[1],p[2]-4,angq(k,q),(p[:2]-a)/LT))
+        near=np.abs(cq-q)<30; h=hs_[near].mean(); gl=q-cq[i-1] if i and q-cq[i-1]<=MXR else None; gr=cq[i+1]-q if i+1<len(pr) and cq[i+1]-q<=MXR else None; Gm=max([g for g in(gl,gr) if g]+[18.]); Rm=np.hypot(Gm/2-H1,LT-H2); rm_=hs_[near].min()-10.6; Ms=ms_(rm_,Rm); c=float(np.clip(rm_-Ms*Rm,.3,3.))
+        for a,b in zip(xy,t): fans.append((k,q,a,(H1,H2),Ms*Rm+c,Rm,gl,gr,b[1]+1.5,Ms)); RC.append((a,b[1],p[2]-4,angq(k,q),(p[:2]-a)/LT))
     # stretches with no road below: single piers under the middle, or stone that is already there
     need=[q for q in np.arange(q0+1,L-1,1.) if not len(cq) or np.abs(cq-q).min()>12.5]; seg=[]
     for q in need:
@@ -91,9 +96,10 @@ for k in RO_:
                 xy=p[:2]+n[:2]*lat*sd; cw.append((*xy,1.,p[2]-13,p[2]-6.5,q,lat))
                 if lat>6 or not(BX[0]+4<xy[0]<BX[1]-4 and BX[2]+4<xy[1]<BX[3]-4): continue
                 a=drop(*xy,p[2],lat)
-                if a and p[2]-9-a[1]>1: cs_.append((*xy,(H1,H2) if a[0]=='rail' else (1.7*hd(p[2]),hd(p[2])),max(a[1],FL+.5),p[2]-6.5,q,lat,a))
+                if a and p[2]-9-a[1]>1: cs_.append((*xy,(H1,H2) if a[0]=='rail' else (max(1.7*hd(p[2]),3.2+abs(xy[1]) if not along(k,q) and abs(xy[1])<4 else 0),max(hd(p[2]),3.+abs(xy[1]) if along(k,q) and abs(xy[1])<3 else 0)),max(a[1],FL+.5),p[2]-6.5,q,lat,a))
         fw=hit([c[:5] for c in cw],stone_); fs_=hit([(c[0],c[1],np.hypot(*c[2])+.8,c[3],c[4],(angq(k,c[5]),c[2][0]+.6,c[2][1]+.6)) for c in cs_],EVs)
-        cd=[(c[5],c[6]*2.,('wall',c[:2],(1.,1.),None)) for c,f in zip(cw,fw) if f>.8]+[(c[5],8+c[6]*6+(c[4]-c[3])/6,('pier',c[:2],c[2],c[7])) for c,f in zip(cs_,fs_) if f*(c[4]-c[3])<.02]
+        cx=[400. if not along(k,c[5]) and oncut(c[1],c[2][0]) else 0. for c in cs_]
+        cd=[(c[5],c[6]*2.,('wall',c[:2],(1.,1.),None)) for c,f in zip(cw,fw) if f>.8]+[(c[5],8+c[6]*6+(c[4]-c[3])/6+e_,('pier',c[:2],c[2],c[7])) for c,f,e_ in zip(cs_,fs_,cx) if f*(c[4]-c[3])<.02]
         if k=='p0':
             cd=[(c[0],c[1]+(450 if c[2][0]=='pier' and c[2][3][0]=='deck' else 90 if c[2][0]=='pier' and -92<c[2][1][0]<-30 else 0),c[2]) for c in cd]
             bq=[(q,W_(k,q)) for q in np.arange(a0,a1,1.)]; bq=[(q,p) for q,p in bq if -75<p[0]<-33 and -29<p[1]<-10.5]; ht=lambda p:p[2]+KE-(M60*(abs(p[1]+9.4)+4)+1.6)
@@ -104,12 +110,12 @@ for k in RO_:
         G_=[b-a for a,b in zip(q_,q_[1:]) if b-a<=MXD]; R=max(G_+[14.])/2
         for i,(q,_,(kind,xy,r,a)) in enumerate(ch):
             p=W_(k,q); lat=np.hypot(xy[0]-p[0],xy[1]-p[1]); gl=q-q_[i-1] if i and q-q_[i-1]<=MXD else None; gr=q_[i+1]-q if i+1<len(ch) and q_[i+1]-q<=MXD else None
-            R1=max(np.hypot(max(R-r[0],1.),max(lat-r[1],0) if lat>1 else 0),6.2-r[1]) if kind!='bracket' else lat+6.4-r[1]; fans.append((k,q,xy,r,M60*R1+1.6,R1,gl if kind!='bracket' else None,gr if kind!='bracket' else None,-99 if kind!='bracket' else -98)); nw+=kind!='pier'; nd+=kind=='pier'
+            R1=max(np.hypot(max(R-r[0],1.),max(lat-r[1],0) if lat>1 else 0),6.2-r[1]) if kind!='bracket' else lat+6.4-r[1]; rm_=min([free(*W_(k,q2)) for q2 in np.clip([q-R,q-R/2,q,q+R/2,q+R],0,L)])-1.5; rm_=min(rm_,p[2]+KE-a[1]-6) if kind=='pier' else rm_; Ms=ms_(rm_,R1) if kind!='bracket' else M60; fans.append((k,q,xy,r,Ms*R1+1.6,R1,gl if kind!='bracket' else None,gr if kind!='bracket' else None,-99 if kind!='bracket' else -98,Ms)); nw+=kind!='pier'; nd+=kind=='pier'
             if kind=='pier': piers.append((*xy,a[1],p[2],k,r,a[0],angq(k,q),(p[:2]-xy)/max(lat,1e-6)))
     print('  road',k,'pairs',len(pr),'single piers',nd,'on walls',nw,flush=True)
-qk=float(np.interp(24.6,RO_['p0'][0][RO_['p0'][1]>150][:,0],RO_['p0'][1][RO_['p0'][1]>150])); fans=[f for f in fans if not(f[0]=='p0' and f[1]>qk+4)]+[('p0',qk,W_('p0',qk)[:2],(1.2,2.2),M60*26+1.2,26.,None,None,-97)]; print('  corbel under the end of the high bridge from',W_('p0',qk).round(1).tolist())
+qk=float(np.interp(24.6,RO_['p0'][0][RO_['p0'][1]>150][:,0],RO_['p0'][1][RO_['p0'][1]>150])); fans=[f for f in fans if not(f[0]=='p0' and f[1]>qk+4)]+[('p0',qk,W_('p0',qk)[:2],(1.2,2.2),M60*26+1.2,26.,None,None,-97,M60)]; print('  corbel under the end of the high bridge from',W_('p0',qk).round(1).tolist())
 for x_,y_,z_ in((26,-10,106),(13,-23,147)):      # corbels growing out of the keep's piers where the road has nothing else to stand on
-    c_=RO_['p1'][0]; j_=int(np.argmin(np.linalg.norm(c_-[x_,y_,z_],axis=1))); q_=float(RO_['p1'][1][j_]); an0=np.radians(np.round((np.degrees(np.arctan2(c_[j_,1],c_[j_,0]))-22.5)/45)*45+22.5); q_=min(np.arange(max(q_-25,0),q_+25,.5),key=lambda q:abs(np.angle(np.exp(1j*(np.arctan2(W_('p1',q)[1],W_('p1',q)[0])-an0))))+9*(abs(W_('p1',q)[2]-z_)>14)); xy_=19.6*np.array([np.cos(an0),np.sin(an0)]); print('  keep corbel at',W_('p1',q_).round(1).tolist(),'pier',np.degrees(an0)); fans.append(('p1',q_,xy_,(2.,1.4),M60*17+1.6,17.,None,None,-96))
+    c_=RO_['p1'][0]; j_=int(np.argmin(np.linalg.norm(c_-[x_,y_,z_],axis=1))); q_=float(RO_['p1'][1][j_]); an0=np.radians(np.round((np.degrees(np.arctan2(c_[j_,1],c_[j_,0]))-22.5)/45)*45+22.5); q_=min(np.arange(max(q_-25,0),q_+25,.5),key=lambda q:abs(np.angle(np.exp(1j*(np.arctan2(W_('p1',q)[1],W_('p1',q)[0])-an0))))+9*(abs(W_('p1',q)[2]-z_)>14)); xy_=19.6*np.array([np.cos(an0),np.sin(an0)]); print('  keep corbel at',W_('p1',q_).round(1).tolist(),'pier',np.degrees(an0)); fans.append(('p1',q_,xy_,(2.,1.4),M60*17+1.6,17.,None,None,-96,M60))
 for x,y,zb,zt,k,r,kd,an_,iw_ in sorted(piers,key=lambda p:-p[3]):
     if kd=='deck' and rocktop(x,y)>0 and all(np.hypot(x-a,y-b)>21 for a,b,_ in PR): PR.append((x,y,min(rocktop(x,y),zt-18)))
 for x,y,zb,zt,k,r,kd,an_,iw_ in piers:
@@ -126,11 +132,23 @@ print('  columns carried by the wheel house',nh,'of',len(RC))
 def band(k,qa,qb,w_,h0,h1):
     L=RO_[k][1][-1]; qs=np.linspace(max(qa,0),min(qb,L),max(3,int((qb-qa)/3.))); return add([M.hull_points(np.array([(W_(k,q)+Nn(k,q)*w_*sd+[0,0,h]) for q in(a,b) for sd in(-1,1) for h in(h0,h1)])) for a,b in zip(qs,qs[1:]) if b-a>.05])
 ceil_={}
-for k,q,xy,r,c,R,gl,gr,lo in fans:
+F2=[]
+for f in fans:      # where a pair of columns meets a single pier, both still build towards each other
+    k,q,xy,r,c,R,gl,gr,lo,Ms=f
+    if lo not in(-96,-97,-98):
+        qs_=sorted({g[1] for g in fans if g[0]==k and g[8] not in(-96,-97,-98)}); i=qs_.index(q); p=W_(k,q); dl=max(np.hypot(*(np.array(xy)-p[:2]))-r[1],0)
+        L_g=q-qs_[i-1] if gl is None and i and 6<q-qs_[i-1]<=42 else None; R_g=qs_[i+1]-q if gr is None and i+1<len(qs_) and 6<qs_[i+1]-q<=42 else None
+        for g in(L_g,R_g):
+            if g: R1=np.hypot(max(g/2-r[0],0),dl); R1=max(R,R1); M1=float(np.clip((c-1)/R1,sm(67),Ms)); c=max(c,M1*R1+1); R=R1; Ms=M1
+        gl,gr=gl or L_g,gr or R_g
+    F2.append((k,q,xy,r,c,R,gl,gr,lo,Ms))
+print('  arches closed between unlike neighbours',sum((a[6],a[7])!=(b[6],b[7]) for a,b in zip(fans,F2))); fans=F2
+print('  arch slopes (deg from vertical, piers)',np.unique(np.degrees(np.arctan(1/np.array([f[9] for f in fans]))).round(-0).astype(int),return_counts=True))
+for k,q,xy,r,c,R,gl,gr,lo,Ms in fans:
     D_=c; p=W_(k,q); lat=np.hypot(xy[0]-p[0],xy[1]-p[1]); zs=max(p[2]+KE-D_,lo); D_=p[2]+KE-zs
     e=2.; g=(W_(k,min(q+e,RO_[k][1][-1]))-W_(k,max(q-e,0))); u=g[:2]/np.hypot(*g[:2]); s_=g[2]/np.hypot(*g[:2]); dz=-s_*float(np.dot(np.array(xy)-p[:2],u))
     for sg,gap in((-1,gl),(1,gr)):
-        h1,h2=r; dl=max(lat-h2,0); Rb=min(R,max(np.hypot(max(gap/2-h1,0),dl),1.5)) if gap else R; cb=max(0.,(D_-M60*Rb)/(1-np.exp(-Rb/ED))); P_=lambda t:M60*t+cb*(1-np.exp(-t/ED)); t=np.linspace(0,1,11)**1.35*(R+9)
+        h1,h2=r; dl=max(lat-h2,0); Rb=min(R,max(np.hypot(max(gap/2-h1,0),dl),1.5)) if gap else R; cb=max(0.,(D_-Ms*Rb)/(1-np.exp(-Rb/ED))); P_=lambda t,Ms=Ms,cb=cb:Ms*t+cb*(1-np.exp(-t/ED)); t=np.linspace(0,1,11)**1.35*(R+9)
         an_=angq(k,q); rg=[(rpts(xy,an_,h1*.98,h2*.98),zs-1.2),(rpts(xy,an_,h1,h2,.02),zs)]+[(rpts(xy,an_,h1,h2,a),zs+P_(a)) for a in t[1:]]; tilt=lambda w,z:np.c_[w,z+s_*((w-xy)@u)-dz]
         m=add([M.hull_points(np.r_[tilt(a,za),tilt(b,zb_)]) for (a,za),(b,zb_) in zip(rg,rg[1:])])      # tilts with the road, so both sides of an arch meet at the same height
         ln=(gap/2+2 if gap else R+3); z_=band(k,q-ln if sg<0 else q-.02,q+.02 if sg<0 else q+ln,6.35,-45,-1.6)

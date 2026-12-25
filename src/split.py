@@ -2,7 +2,7 @@
 # Over the top wheel the road belongs to the middle part, and its far rail is a small separate piece so the wheel can go in.
 import json,base64
 from style import *
-EXTRA=('forks','cramps','dowels')      # small loose pieces, not part of the big prints
+EXTRA=('forks','cramps','dowels','screw ring')      # small loose pieces, not part of the big prints
 def load(skip=('trees','tray','lid'),extra=False):
     o={}
     for p in json.load(open('../style/castle.json'))['parts']:

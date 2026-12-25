@@ -2,13 +2,13 @@
 import sys,json,base64
 from style import *; import split,trimesh,manifold3d as mf; J=mf.JoinType
 W=sys.argv[1]; H=.4; off=H*np.tan(np.radians(70))
-if W in('tray','lid'):
+if W in('tray','lid','screw ring'):
     D=split.load(skip=(),extra=True); m=D[W]
 else:
     m=split.cut(add(list(split.load().values())),W); m=add([x for x in m.decompose() if x.volume()>=30])
-FL=len(sys.argv)>2
+FL="F" in sys.argv
 if W=='frame': m=m.rotate([-90 if FL else 90,0,0])          # lies on its flat face y=0.. on the bed
-if W=='lid' and FL: m=m.rotate([180,0,0])
+if W in('lid','screw ring') and FL: m=m.rotate([180,0,0])
 b=m.bounding_box(); m=m.translate([0,0,-b[2]]); b=m.bounding_box(); R=[]; prev=None
 for z in np.arange(H/2,b[5],H):
     c=m.slice(float(z))
@@ -35,4 +35,4 @@ json.dump(dict(name=W,box=[round(x,1) for x in b],R=R,col=base64.b64encode((roug
 st=(ang>64.5)&(ang<=70.5)&(ce[:,2]>.3); print('   64.5-70.5 deg (each 0.2 mm layer hangs a whole line width out): %.0f mm2; 55-64.5: %.0f; at 0.12 mm layers only faces over 74 deg do that: %.0f'%(A[st].sum(),A[(ang>55)&(ang<=64.5)&(ce[:,2]>.3)].sum(),A[(ang>74)&(ce[:,2]>.3)].sum()))
 print('==',W,'size',[round(b[i+3]-b[i]) for i in range(3)],'bed contact %.0f'%m.slice(.1).area(),'faces 55-70: %.0f flatter: %.0f mm2'%(A[rough].sum(),A[flat].sum()))
 for k in('starts in mid-air','ledge','bridge'):
-    q=sorted([r for r in R if r['kind']==k],key=lambda r:-r['width']*r['area']**.5); print('  ',k,len(q),[(r['area'],r['width'],r['at'],r['box']) for r in q[:9]])
+    q=sorted([r for r in R if r['kind']==k],key=lambda r:-r['width']*r['area']**.5); print('  ',k,len(q),[(r['area'],r['width'],r['at'],r['box']) for r in q[:(60 if "ALL" in sys.argv else 9)]])

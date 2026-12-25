@@ -20,7 +20,7 @@ def go(a):
     name,T,tx,ty,mu,crr,geo,start=a; f='w_%s.bin'%name; subprocess.run(['./balls',geo,start,f,str(T),str(tx),str(ty),str(mu),str(crr),'.6']); m=metrics(f); os.remove(f); return a,m
 def show(J):
     ok=0
-    with Pool(4) as p:
+    with Pool(2) as p:
         for a,m in p.imap_unordered(go,J): L=m['laps']; good=not m['lost'] and not m['stuck']; ok+=good; print('OK ' if good else 'BAD',a[0],'tilt',a[2:4],'mu',a[4],'roll',a[5],'red laps',sum(L[:14]),'blue',sum(L[14:]),'vmax',m['vmax'],'| lost',m['lost'][:5],len(m['lost']),'| stuck',m['stuck'][:4],len(m['stuck']),'| jam',m['jam'][:3],flush=True)
     print(ok,'of',len(J),'clean')
 if __name__=='__main__':

@@ -1,0 +1,25 @@
+# Marble sky castle
+
+A desktop kinetic marble machine in the shape of a sky castle, made to be 3D printed on a Bambu P1S (256 mm).
+Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8 mm balls round two loops, all from one motor.
+
+**Status:** design in progress. The castle has not been printed yet. Mechanisms are being tested one at a time.
+
+## Folders
+| Folder | What is in it |
+|---|---|
+| `src/` | Python that builds everything (manifold3d, trimesh, shapely). `all.sh` rebuilds the castle, `entry_rig.py` the screw test rig |
+| `sim/` | Ball physics simulator (`balls2.cpp`, C++) and the test runs |
+| `testpiece/` | Print files for the test rigs |
+| `style/castle.json` | The current castle, as meshes |
+| `out/` | Track lines and other inputs the build needs |
+
+## Test prints
+1. Screw entry: `screw_v3.stl`, `shaft_v2.stl`, and `steeper_ramp.stl`, which drops into the printed body
+2. Road slopes: in design
+3. Camshaft and steps, 4. tipping arm, 5. lifting wheels, 6. motor and base gears, 7. pins, keys and bearing seats: to do
+
+## Not in this repository
+Bambu's CyberBrick CAD models, and files that contain them (`out/cad.json`, `out/mach.json`, `out/mach_full.json`, `out/env.pkl`, `pub/index.html`).
+The castle build needs these, so a fresh clone cannot rebuild it by itself. `out/mach_own.json` and `out/mach_full_own.json` hold the same data without Bambu's meshes.
+The paths in the scripts assume the folder is `/home/user/marble`.

@@ -4,7 +4,7 @@ from stairarm import vee,yz
 from arch import railsx
 import fast_simplification as fs, time
 t0=time.time(); T_=dict(np.load('../out/tracks2.npz')); c_=T_['p1']; q_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c_,axis=0),axis=1))]; c_[:,2]+=.55*np.clip((q_-q_[-1]+45)/45,0,1)**1.0; h=open('../pub/index.html').read(); D=json.load(open('../out/mach.json')); FULL=json.load(open('../out/mach_full.json'))
-UX,UC=-72.,[44.,104.,164.]; INC=np.radians(22); XL,XR,ZT,DZ=64.,100.,181.,31.; FL=0.; BF=-38.; BX=(-126,128,-77,69); P=[]
+UX,UC=-72.,[44.,104.,164.]; INC=np.radians(22); XL,XR,ZT,DZ=64.,100.,181.,31.; FL=0.; BF=-38.; BX=(-126,128,-77,42); P=[]
 def put(name,mat,m,tol=0):
     if mat=='stone': m=m-CHT
     t=tm(m); V,F=t.vertices,t.faces
@@ -12,10 +12,10 @@ def put(name,mat,m,tol=0):
     P.append(dict(n=name,m=mat,v=base64.b64encode((np.asarray(V)*100).round().astype('<i2').tobytes()).decode(),f=base64.b64encode(np.asarray(F).astype('<u4').tobytes()).decode())); print(name,len(F),'%.0fs'%(time.time()-t0),flush=True)
 from masons import *
 def sweep(c,r,n=10,skip=(0,0)): p=c[skip[0]:len(c)-skip[1]]; return add([M.batch_hull([M.sphere(r,n).translate(list(map(float,q))) for q in(u,v)]) for u,v in zip(p[:-4:4],p[4::4])])
-q_=np.c_[np.linspace(109.5,51.,16),np.zeros(16),np.linspace(62.18,55.,16)]; CHT=add([M.batch_hull([M.sphere(4.05,24).translate(u.tolist()),M.sphere(4.05,24).translate(v.tolist())]) for u,v in zip(q_,q_[1:])])      # the ball's way down the chute under the arms
+q_=np.c_[np.linspace(102.4,51.,16),np.zeros(16),np.linspace(61.31,55.,16)]; CHT=add([M.batch_hull([M.sphere(4.05,24).translate(u.tolist()),M.sphere(4.05,24).translate(v.tolist())]) for u,v in zip(q_,q_[1:])])      # the ball's way down the chute under the arms
 keepout=add([sweep(c,5.15) for c in T_.values()])
 # ---- clearance envelopes of the real moving parts (envelope.py), plus pockets for bought parts
-import pickle; EV=pickle.load(open('../out/env.pkl','rb')); ST_=EV.pop('_static'); EV={k:M(Mesh(np.asarray(v,'f4'),np.asarray(f,'u4'))) for k,(v,f) in EV.items()}
+import pickle; EV=pickle.load(open('../out/env.pkl','rb')); ST_=[(a+np.array([0,-6. if a[0]<50 else -10.,0]),b+np.array([0,-6. if a[0]<50 else -10.,0])) if b[1]>40 and b[2]<0 else (a,b) for a,b in ((np.array(a,float),np.array(b,float)) for a,b in EV.pop('_static'))]; EV={k:M(Mesh(np.asarray(v,'f4'),np.asarray(f,'u4'))) for k,(v,f) in EV.items()}
 print({k:v.status().name for k,v in EV.items()}); EV['bought parts']=add([box(a[0]-.3,b[0]+.3,a[1]-.3,b[1]+.3,a[2]-.3,b[2]+.3) for a,b in ST_ if min(b-a)>.5 and max(b-a)>27]); 
 from envelope import load as mload_, group as mgrp_
 PST=[]      # the steps' real sweep with .5 mm all round, for the road ends that must reach right up to them
@@ -41,7 +41,7 @@ def run(k,trim=(0,0),walls=0):
     c=T_[k] if isinstance(k,str) else k; s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c[:,:2],axis=0),axis=1))]; a,b=trim[0],s[-1]-trim[1]; f=-4.5; n=int((b-a)//3.7); p=(b-a)/n; e=p/2+.35; at=lambda q:np.array([np.interp(q,s,c[:,j]) for j in range(3)])
     N=max(2,int((b-a)/2.4)); st=np.linspace(a,b,N+1); tg=np.gradient(c[:,:2],s,axis=0); nr=lambda q:(lambda t:np.array([-t[1],t[0],0])/np.hypot(*t))(np.array([np.interp(q,s,tg[:,j]) for j in(0,1)]))
     sec=[[(q*4.7,zb),(q*6,zb),(q*6,2.4),(q*4.7,2.4)] for q in(-1,1) for zb in((-4.6 if walls else -1.7),)]+[[(q*4.7,2.2),(q*6.4,2.2),(q*6.4,3.),(q*4.7,3.)] for q in(-1,1)]
-    if not walls: sec+=[[(0,-5.95),(q*1.2,-5.95),(q*.55,-4.59),(0,-4.59)] for q in(-1,1)]+[[(q*.55,-4.59),(q*1.2,-5.95),(q*6,-3.675),(q*6,-1.475),(q*4.7,-1.475)] for q in(-1,1)]
+    if not walls: sec+=[[(0,-5.95),(q*1.2,-5.95),(q*.55,-4.59),(0,-4.59)] for q in(-1,1)]+[[(q*.55,-4.59),(q*1.2,-5.95),(q*6,-2.2),(q*6,-1.475),(q*4.7,-1.475)] for q in(-1,1)]
     out=[]; fr_=[(at(q),nr(q)) for q in st]
     for (p0_,n0),(p1_,n1) in zip(fr_,fr_[1:]):
         for pl_ in sec: out.append(M.hull_points(np.array([p+m_*u+[0,0,v] for p,m_ in((p0_,n0),(p1_,n1)) for u,v in pl_])))
@@ -65,6 +65,7 @@ decks=[run('p0',(27,2.2))+run(ext(T_['p0'],5,0),(0,L_('p0')+5-33.4),1),run((lamb
 for n,k,d in zip(['high bridge','viaduct','spiral road','return bridge'],T_ if 0 else ['p0','p1','p2','ret'],decks):
     o=add([sweep(c,5.1) for kk,c in T_.items() if kk!=k]); x=d^o; print('   other balls hit this deck: %.1f mm3'%x.volume()); c_=T_[k]; d-=add([M.batch_hull([M.sphere(4.05,20).translate(u.tolist()),M.sphere(4.05,20).translate(v.tolist())]) for u,v in zip(c_,c_[1:])]); d=clear(n,d-o if x.volume()>0 else d,skip=('red balls' if k in('p0','ret') else 'blue balls','arms' if k=='p0' else '','pistons'))-PST; put(n,'stone',d); print('   deck pieces',[(round(q.volume()),np.round(q.bounding_box()).astype(int).tolist()) for q in d.decompose()])
 def rocktop(u,v):      # rock height under a pillar beside the spiral road, 0 = stands on the deck
+    return 0      # no rock any more: every pier stands on the deck
     if not(u>70 and v>10 or u>105 and v>-30): return 0
     w=T_['p2']; w=w[np.hypot(w[:,0]-u,w[:,1]-v)<20]; return float(np.clip(w[:,2].min()-17,14,40)) if len(w) else 0
 # ---- keep: open arcaded drum round the screw, carrying the high bridge
@@ -80,11 +81,11 @@ K+=[rot(box(12.2,24,-.35,.35,181.3,181.9),a) for a in np.arange(0,360,30)]+[cyl(
 crossing=add([sweep(T_['p0'],6.6)+sweep(T_['p0']+[0,0,6],6.6)]); keep=clear('keep',(add(K[:-0 or None])-crossing.trim_by_plane([0,0,1],181.2))-keepout)
 # ---- drawbridge tower: square shell, arms and ball drops visible through tall arches
 def sq(x0,x1,y0,y1,z0,z1,w): return box(x0,x1,y0,y1,z0,z1)-box(x0+w,x1-w,y0+w,y1-w,z0-1,z1+1)
-def bifora(A,zs,zb,u=0):
-    a=A/2-.9; big_=rarch(A,zs,zb,x=u); li=rarch(a,zs-1,zb,x=u-A/2)+rarch(a,zs-1,zb,x=u+A/2); t=np.linspace(0,2*np.pi,28)[:-1]; r=A*.23
+def bifora(A,zs,zb,u=0,mu=.9):      # mu = half the middle post; thicker where a cut goes through it
+    a=A/2-mu; big_=rarch(A,zs,zb,x=u); li=rarch(a,zs-1,zb,x=u-A/2)+rarch(a,zs-1,zb,x=u+A/2); t=np.linspace(0,2*np.pi,28)[:-1]; r=A*.23
     return big_,li+CS([[(u+r*np.cos(q),zs+A*.63+r*np.sin(q)) for q in t]]),rarch(A,zs,zb,x=u,g=1.5)-rarch(A,zs,zb-5,x=u)
 def wface(m2,d0,d1,x,s): m=M.extrude(m2,d1-d0).rotate([90,0,90]).translate([d0,0,0]); return (m if s>0 else m.mirror((1,0,0))).translate([x,0,0])      # d = distance out of a wall face at x, facing s
-def winface(m,x,s,A,zs,zb,u=0,deep=5.,recess=1.): b,l,r=bifora(A,zs,zb,u); return m-wface(b,-recess,3,x,s)-wface(l,-deep,3,x,s)+wface(r,-.5,1.1,x,s)+M.batch_hull([wface(CS([[(u-A-2.4,zb-q),(u+A+2.4,zb-q),(u+A+2.4,zb),(u-A-2.4,zb)]]),-.5,d,x,s) for q,d in((1.4,1.7),(2.8,.01))])
+def winface(m,x,s,A,zs,zb,u=0,deep=5.,recess=1.,mu=1.9): b,l,r=bifora(A,zs,zb,u,mu); return m-wface(b,-recess,3,x,s)-wface(l,-deep,3,x,s)+wface(r,-.5,1.1,x,s)+M.batch_hull([wface(CS([[(u-A-2.4,zb-q),(u+A+2.4,zb-q),(u+A+2.4,zb),(u-A-2.4,zb)]]),-.5,d,x,s) for q,d in((1.4,1.7),(2.8,.01))])
 tw=sq(55,109,-16,24,112,212,3.2)-add([xz(rarch(14.5,z+1,max(z-11.5,113),x=82),-30,0) for z in(ZT,ZT-DZ,ZT-2*DZ)])-add([xz(rarch(3,z+3,z-8,x=x),20,30) for z in(134,165,193) for x in(66,82,98)])-add([xz(rarch(2.1,z+2,z-6,x=x),-30,0) for z in(140,171,197) for x in(61,103)])
 tw-=add([M.extrude(rarch(10,ZT-DZ*i-1,ZT-DZ*i-19,up=.8),40).rotate([90,0,90]).translate([20 if i%2==0 else 90,0,0]) for i in range(3)])     # each beam's tail swings out through its own side
 tw+=add([box(x-2.2,x+2.2,y-2.2,y+2.2,FL,113) for x,y in((57,-14.6),(104,-17.8),(104,19.8))])+box(77.5,86.5,15.5,24,107,113)+box(77.5,86.5,9.6,16.4,FL,113)+(box(55,109,-16,24,109,113)-M.batch_hull([box(58.4,105.6,-13.4,20.6,108.9,109),box(60,104,-10,18,113,113.1)]))
@@ -110,7 +111,8 @@ def taper(q,p,n,x_):      # a road's rail grows smoothly into the stair rail; p,
 def stn(k,q): c=T_[k]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c[:,:2],axis=0),axis=1))]; j=np.searchsorted(l,q if q>=0 else l[-1]+q); j=min(max(j,1),len(c)-2); t=c[j+1,:2]-c[j-1,:2]; t/=np.hypot(*t); return c[j],np.array([-t[1],t[0],0.])
 inner+=add([taper(q,*stn('p1',-1.),-93.8) for q in(-1,1)]+[taper(q,*stn('p2',6.),93.8) for q in(-1,1)])
 slots=inc(add([box(9*i-1.45,9*i+1.45,min(q*4,q*6.15),max(q*4,q*6.15),12,60) for i in range(22) for q in(-1,1)]))
-slab=both(strip(-92,108,14.7,17),4.6,17.2)
+slab=both(strip(-92,108,14.7,17),4.6,17.2)+add([M.hull_points(np.array([(x_,CY+q*y_,LX(x_,h_)) for x_ in(-90,108) for y_,h_ in((5.,14.8),(14.8,14.8),(14.8,9.2))])) for q in(-1,1)])      # soffit rises towards the shaft, 55 degrees instead of 68
+
 LZ=18.6; LXa,LXb=-109.,-99.2
 land=(box(LXa,-90.6,-74.4,-39.6,FL,LZ-1.2)^box(LXa,LXb+9,-74.4,-39.6,FL,LZ-1.2))+(rband(LXa-.7,LXb+9,-75,-39,LZ-1.4,LZ,.6)^box(-200,LXb,-90,-20,0,99))
 sr=(24.-LZ)/4
@@ -134,7 +136,7 @@ arcade=both(strip(-90,110,-17,17),14.7,17.2)-both(CS.batch_boolean([rarch(3.1,LX
 f=inner+slab+steps+par+arcade+land; line=lambda x:LX(x,-15.6); Y0w,Y1w=-75,-39; wall=xz(CS([[(-60,FL),(118,FL),(118,line(118)),(-60,line(-60))]]),Y0w,Y1w)
 AR=[(-14,9,4),(17,12,12),(54,17,19),(90.5,12.5,36)]; UPA=.5; zi_=lambda a,z:spring(a,z,UPA); holes=add([xz(rarch(a,z,FL-1,x=x,up=UPA),-90,-20) for x,a,z in AR]); wall-=holes
 wall+=add([xz(rarch(a,z,FL,x=x,g=2.3,up=UPA),Y0w-1.5,Y0w+.1) for x,a,z in AR]+[sill(x+q*(a+1.15)-1.6,x+q*(a+1.15)+1.6,Y0w,1.9,zi_(a,z)-1.2,zi_(a,z)+.4) for x,a,z in AR for q in(-1,1) if zi_(a,z)>5]+[M.batch_hull([box(-60,118,Y0w-1.9,Y0w+.1,FL,3.4),box(-60,118,Y0w-.01,Y0w+.1,FL,7.)])])-holes      # sloping plinth along the foot
-et=lambda m:winface(winface(m,126,1,8,82,62,-57.5,2.6,.9),126,1,8,32,12,-57.5,2.6,.9)
+et=lambda m:winface(winface(m,126,1,8,82,62,-57,2.6,.9),126,1,8,32,12,-57,2.6,.9)
 ends_=box(-90,-80,-76,-70,FL,13)+rband(-91.2,-78.8,-77,-69.4,11,13.6,1.)+(box(104.5,126,-76,-39,FL,103.4))+rband(103.5,127,-77,-38,101.6,103.4,1.)+sill(109,126,-76,1,52,54)
 ends_=et(ends_); fr=lambda zs,zb:bifora(6.2,zs,zb,117.)
 for zs,zb in((84,62),(32,12)): b,l,r=fr(zs,zb); ends_=ends_-xz(b,-80,-75.1)-xz(l,-80,-73.4)+xz(r,-77.,-75.5)+sill(108.4,125.6,-76,1,zb-1.6,zb)
@@ -155,7 +157,7 @@ for sg in(-1,1):      # side walls at the screw's mouth: they stop the turning s
 fin=add(fin)-al4; cheek=add([box(min(q*4.4,q*5.9),max(q*4.4,q*5.9),-22.4,-14.4,146,156.4) for q in(-1,1)])
 bush=cyl(23.2,166,172,n=64)-cyl(3.2,160,180)-add([xz(rarch(0.01,0,0),0,1)]) if 0 else cyl(23.2,166,172,n=64)-cyl(3.2,160,180)
 T67=1/np.tan(np.radians(67)); rev=lambda p:M.revolve(CS([p]),96)
-bush=rev([(3.2,160.2+T67*15),(18.2,160.2),(20.4,160.2),(20.4,163.6),(4.4,163.6+T67*16+.6),(4.4,177.9-T67*0-4.0),(13.5,177.9),(23,173.9),(23.6,173.9),(23.6,181.5),(0,181.5),(0,173.7),(3.2,172.2)]); bush-=keepout; print('screw bearing',round(160.2+T67*15,1),'to 172.2')
+bush=rev([(3.2,160.2+T67*15),(18.2,157.9),(20.4,157.9),(20.4,163.6),(4.4,163.6+T67*16+.6),(4.4,171.4),(13.5,177.9),(23,171.4),(23.6,171.4),(23.6,181.5),(0,181.5),(0,173.7),(3.2,172.2)]); bush-=keepout; print('screw bearing',round(160.2+T67*15,1),'to 172.2')
 keep=keep+fin+cheek+bush
 # wheel tower: pierced stone pier with a round boss per wheel; stone arms carry the curved guides
 pier=box(-79,-65,16.2,20.8,-3,192)-add([xz(rarch(4,z+8,z-8),10,30).translate([UX,0,0]) for z in(20,74,134)])+add([ycyl(UX,z,9.5,15.6,21.4) for z in UC])+box(-81,-63,15.4,21.6,0,6)+rband(-80.4,-63.6,15.4,21.6,186,189,.8)+add([box(x-1.6,x+1.6,16.2,20.8,189,194) for x in(-77.4,-72,-66.6)])
@@ -236,7 +238,8 @@ for i in range(4):
 pins=add([ycyl(XL if i%2==0 else XR,ZT-i*DZ,1.03,5,22,24) for i in range(4)])
 for i in range(5):
     x0,x1=(XL,XR) if i%2==0 else(XR,XL); z0,z1=ZT-i*DZ-4,ZT-(i+1)*DZ-4; ns=9; dx,dz=(x1-x0)/ns,(z1-z0)/ns
-    for k_ in range(ns): xa,xb=sorted((x0+k_*dx,x0+(k_+1)*dx)); zt=z0+k_*dz; tf.append(box(xa-.01,xb+.01,17,23,max(zt-9,0),zt) if zt>1 else M())
+    for k_ in range(ns): xa,xb=sorted((x0+k_*dx,x0+(k_+1)*dx)); zt=z0+k_*dz; zl_=lambda x:max(z0+(x-x0)/dx*dz-9.,0); tf.append(M.hull_points(np.array([(x,y,z) for x in(xa-.01,xb+.01) for y in(17,23) for z in(zl_(x),zt)],float)) if zt>1 else M())      # smooth sloping soffit under each flight
+
 for i in range(1,5):
     s_=1 if i%2 else -1; xb=(XR if s_>0 else XL)+s_*12.17; z=ZT-i*DZ; lo,hi=sorted((xb,xb+s_*1.8)); a,b=sorted((xb-s_*17,xb+s_*1.8))
     K7=.43; xo=xb+s_*1.8; yb_=[(13.5,10.) if i<3 else (18.5,15.6) if i==3 else (15.4,12.4),(13.5,10.) if i<3 else (20.5,17.6) if i==3 else (20.5,17.)]; xw_=[(109 if s_>0 else 55) if i<3 else 106.2 if s_>0 else 54.8]*2
@@ -250,7 +253,8 @@ tf.append(box(96,100.2,17,23,0,24))      # foot of the last stair flight
 # tower base: raking plates carry the ring beam from leg to leg
 tf+=[yzp([(-13,93.4),(24,109.2),(24,112),(-13,112)],55,58.2),xzp([(55,109.2),(78,99.3),(78,112),(55,112)],20.8,24),xzp([(86,99.3),(95,103.2),(103,99.8),(103,112),(86,112)],20.8,24),yzp([(-16,98.5),(1,105.8),(18,98.5),(18,112),(-16,112)],105.8,109)]
 cat_w=add([sweep(np.c_[np.linspace(110,40,60),np.zeros(60),np.linspace(62.3,53.7,60)+dz],4.6) for dz in(0,1.5,3.)]); tf=add(tf)-cat_w-pins-add([M.extrude(rarch(1.25,ZT-i*DZ+22,ZT-i*DZ+14.5),6).rotate([90,0,90]).translate([(XR if i%2 else XL)+(1 if i%2 else -1)*13.07-3,y_,0]) for i in range(1,5) for y_ in(-3.3,0,3.3)])
-cat_=run(np.c_[np.linspace(108.5,52,60),np.zeros(60),np.linspace(62.06,55.12,60)]); 
+cat_=run(np.c_[np.linspace(108.5,52,60),np.zeros(60),np.linspace(62.06,55.12,60)]); cat_+=M.extrude(CS([[(-6.4,56),(6.4,56),(6.4,71),(-6.4,71)]]),2.).transform([[0,0,1,106.5],[1,0,0,0],[0,1,0,0]])      # end wall: a ball knocked uphill cannot roll out of the back
+
 tf-=add([sweep(T_[k],5.) for k in('p1','p2')]); from stairarm import arm as _arm
 sw=[]
 for i in range(4):
@@ -320,15 +324,20 @@ wheel=wheel-(M.extrude(csp(ter2.buffer(.55)),40).translate([0,0,F2])-gd-pier)   
 print('t1',t1.num_tri(),round(t1.volume()),flush=True); print('t2',t2.num_tri(),round(t2.volume()),flush=True); print('terraces mm2',round(26*35.8),round(ter2.area),np.round(ter2.bounds).tolist())
 wheel=wheel+clear('terraces',t1+t2-add([sweep(c,4.85) for c in T_.values()]))
 exec(open('vaults.py').read())
+exec(open('backwall.py').read())
 ex=T_['p1'][:40]; exit_=add([M.batch_hull([M.sphere(4.05,32).translate(u.tolist()),M.sphere(4.05,32).translate(v.tolist())]) for u,v in zip(ex,ex[1:])])+(sweep(ex,4.7,24)^box(2.5,8,-26,-15,149.5,160))
-big=[q for q in (add([keep,tw,stair-slots,wheel,add(FORK)])-exit_).decompose() if q.volume()>20]; put('castle','stone',add(big)); [print('   piece %.0f mm3'%q.volume(),np.round(q.bounding_box(),0).tolist()) for q in sorted(big,key=lambda q:-q.volume())]
+SLV=box(-35,-32.5,6.9,7.85,3.2,34.6)+box(-90.05,-89,-42.4,-39.7,-1,10.2)+box(-45.7,-44.8,-6,-4.3,45.5,54.8)      # slivers left by the gear clearances
+LB=box(-98.2,-90.9,-62.4,-51.6,8,17.8); print('under the landing: moving parts %.1f mm3'%(LB^mech).volume(),(LB^mech).bounding_box())
+LB=add([M.hull_points(np.array([(x,-57+q*y,z) for x in(-98.3,-90.7) for y,z in((6.2,11.9),(6.2,18.2),(0.,17.8),(0.,18.2))],float)) for q in(-1,1)])-mech      # the landing's floor rises from both sides like a small vault
+big=[q for q in (add([keep,tw,stair-slots,wheel,add(FORK),LB])-exit_-SLV).decompose() if q.volume()>20]; put('castle','stone',add(big)); [print('   piece %.0f mm3'%q.volume(),np.round(q.bounding_box(),0).tolist()) for q in sorted(big,key=lambda q:-q.volume())]
 # ---- rock: one spire behind the keep, broken cliffs at the feet
 def cliff(L): return add([rock(r,FL-2,z,sd,flare=fl,nt=64 if r>10 else 40,dz=1.8,waist=.05).translate([x,y,0]) for x,y,r,z,sd,fl in L])
 spire=[(-3,58,10,244,201,.5),(6,55,9.5,228,231,.5),(-9,53,8.5,210,232,.5),(13,58,9,204,203,.4),(-17,58,9,186,202,.4),(3,47,6.5,150,233,.4),(20,52,7,150,234,.4),(-23,52,7,128,235,.4),(-29,59,8,104,204,.3),(29,59,8,84,205,.3),(-40,58,7,46,206,.3),(41,58,6,34,207,.3)]
 feet=[(116,-38,12,26,211,.3),(122,-55,9,6,212,.3),(104,-34,8,2,213,.3),(121,-18,8,46,214,.3),(120,2,8,20,215,.3),(118,22,8,34,216,.3),(108,48,11,58,217,.3),(92,52,8,24,218,.3),(-117,-22,7,-6,222,.3),(-120,20,7,14,223,.3),(-112,48,11,72,224,.3),(-97,52,8,30,225,.3),(-122,36,6,32,226,.3),(-79,54,7,-2,227,.3),(-88,-58,9,-12,228,.3),(-30,-58,8,-24,229,.3),(35,-58,8,-16,230,.3),(100,-58,9,-8,231,.3),(66,48,7,4,232,.3),(-60,52,6,-14,233,.3)]
 print('piers on rock',np.round(PR).tolist())
 feet=[f for f in feet if all(np.hypot(f[0]-u,f[1]-v)>15 for u,v,_ in PR)]+[(u,v,13.5,z,240+i,.35) for i,(u,v,z) in enumerate(PR)]; nofix={(u,v) for u,v,_ in PR}
-feet=[(x,y,r,z,*q) if (x,y) in nofix else (min(max(x,-125+1.3*r),127-1.3*r),min(max(y,-76+1.3*r),68-1.3*r),r,z,*q) for x,y,r,z,*q in feet if z>5]; rk=(cliff(spire+feet).trim_by_plane([0,0,1],FL)^box(*BX,FL,400))-add([sweep(c,8.4) for c in T_.values()]); rk=clear('rock',rk,200); rk=add([q for q in rk.decompose() if q.volume()>200]); put('rock','rock',rk,.25)
+feet=[(x,y,r,z,*q) if (x,y) in nofix else (min(max(x,-125+1.3*r),127-1.3*r),min(max(y,-76+1.3*r),68-1.3*r),r,z,*q) for x,y,r,z,*q in feet if z>5]; spire=[]; feet=[]
+if 0: rk=(cliff(spire+feet).trim_by_plane([0,0,1],FL)^box(*BX,FL,400))-add([sweep(c,8.4) for c in T_.values()]); pass
 g=np.random.default_rng(5)
 def pine(x,y,z,s): return cyl(.45,z-2,z+s*2.2,n=8,x=x,y=y)+add([M.batch_hull([cyl(s*q,z+s*k,z+s*k+.4,n=9,x=x+dx*s,y=y+dy*s),cyl(.3,z+s*k-.6*s*q,z+s*k,n=6,x=x+dx*s,y=y+dy*s),M.sphere(s*q*.45,8).translate([x+dx*s,y+dy*s,z+s*k+.5*s*q])]) for q,k,dx,dy in((1.,1.4,.35,0),(.8,2.0,-.35,.2),(.55,2.6,.1,-.1))])
 put('trees','leaf',add([pine(x+g.uniform(-.5,.5)*r,y+g.uniform(-.6,.3)*r,z-.6,g.uniform(1.9,3.2)) for x,y,r,z,*_ in spire+feet for k_ in range(2) if z>-10 and not((x,y) in nofix and k_)]))
@@ -345,15 +354,16 @@ for x in(-38,34): seat(((x-5.2,x+5.2),(-15,15)),xcyl(0,ZL,12.08,x-3.65,x+3.65,64
 for y,z in((-19.663,-14.345),(-36.626,-3.749)):
     for xa,xb in((-121.2,-118.8),(-111.2,-108.8)): seat(((xa,xb),(y-3.2,y+3.2)),xcyl(y,z,1.05,-121.05,-108.95,24),z)
 for ya,yb in((-11.8,-8.2),(16.2,20.8)): tray+=box(-77,-67,ya,yb,BF,-3)-ycyl(UX,-3,2.2,-20,30)
-lid-=ycyl(UX,-3,2.2,-11.8,-7.9)+ycyl(UX,-3,2.2,14,21.2); lid+=box(-77,-67,-11.8,-8.2,-.8,1.5)
-lid+=cyl(14.5,-3,6,n=64)-cyl(12.08,-1,9,n=64)-cyl(10.4,-9,9,n=64)
+lid-=ycyl(UX,-3,2.2,-11.8,-7.9)+ycyl(UX,-3,2.2,14,21.2)
+lid-=cyl(14.95,-9,9,n=96)      # the screw's bearing ring is its own piece now: a collar that drops into a round hole, a flat on one side stops it turning
+lid+=box(-16,16,-16,-14.05,-3,0)^cyl(15.2,-3,0,n=96); RING=cyl(16.2,0,6,n=96)+(cyl(14.8,-3,.01,n=96)-box(-16,16,-16,-13.9,-9,0))-cyl(12.08,-1,9,n=96)-cyl(10.4,-9,9,n=96); print('ring wall at the flat %.2f'%(13.9-12.08))
 tray+=bx(18)+bx(19); lid+=add([box(68,84,y-3,y+3,-6.8,-2.9) for y in(-14,26)])
 tray+=inc(M()) + box(-123,-120,-62,-52,BF,-6.4-0.) - inc(M.cylinder(60,3.7,3.7,48).rotate([0,90,0]).translate([-60,0,0]))
 dow=add([cyl(1.05,-15.2,-2.8,x=x,y=y,n=20) for x in(x0+4,x1-4) for y in(y0+4,y1-4)]); tray-=dow; lid-=dow
-put('tray','base',tray); put('lid','lid',lid)
+put('tray','base',tray); put('lid','lid',lid); put('screw ring','cap',RING); print('ring in lid %.3f'%(RING^lid).volume())
 print('box pieces',[(round(q.volume()),np.round(q.bounding_box()).astype(int).tolist()) for m_ in(tray,lid,caps) for q in m_.decompose()]); print('tray/lid overlap %.2f'%(tray^lid).volume())
 fb_=(add([e for k,e in EV.items() if k!='arms'])+sw+add([sweep(c,4.3) for c in T_.values()])+add([sweep(g_+[0,0,dz],4.7) for c in T_.values() for g_ in(c[:48],c[-48:]) for dz in(0,1.5)])+add([e for k,e in EV.items() if 'balls' in k])+cat_w+pins+add(FP)).to_mesh(); np.savez('../out/forbid.npz',v=np.asarray(fb_.vert_properties)[:,:3],f=np.asarray(fb_.tri_verts))
 json.dump(dict(parts=P,balls=dict(A=dict(dur=D['A']['dur'],p=D['A']['p']),B=dict(dur=D['B']['dur'],p=D['B']['p'])),per=dict(A=D['per'],B=D['TB']),routes={k:np.round(c[::4],1).tolist() for k,c in T_.items()}),open('../style/castle.json','w')); print('MB',os.path.getsize('../style/castle.json')/1e6,'castle pieces',len(big),'%.0fs'%(time.time()-t0))
 al_=add([sweep(c,4.05,skip=(2,3)) for c in T_.values()])
-for n,q in(('columns',cols),('vaults',vault),('castle',add(big)),('rock',rk)): x=q^al_; print(n,'in ball paths %.1f mm3'%x.volume(),flush=True)
+for n,q in(('columns',cols),('vaults',vault),('castle',add(big))): x=q^al_; print(n,'in ball paths %.1f mm3'%x.volume(),flush=True)
 x=add(big)^al_; print('  where',[(round(q.volume(),1),np.round(q.bounding_box(),1).tolist()) for q in x.decompose() if q.volume()>.3][:8])

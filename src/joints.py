@@ -35,17 +35,21 @@ nofr=A_-FR-OV-box(106,114,-20,20,202,218)-box(50,58,-20,20,202,218)-box(-54,-44,
 ydow('middle to wheel frame',(A_^(FR+box(-140,-30,-20,0,0,260))),0.,-6.5,5.9,4,1.7)
 ydow('front to middle',A_,-57.,-63.3,-50.7,5)
 # castle to box: straight pins under the feet, each with a boss below the lid
-ROCK=split.load(('trees',))['rock'].decompose(); NR=add([m for n,m in split.load(('trees','tray','lid','rock')).items()])
+ROCK=[]; NR=add([m for n,m in split.load(('trees','tray','lid')).items()])
 def foot(m):
     S=None
     for z in np.linspace(.2,6.3,7): q=m.slice(float(z)); S=q if S is None else S^q
     return S
 L_=LID.slice(-.3)^LID.slice(-1.5)^LID.slice(-2.7)
 mv=FB.slice(-1.)+FB.slice(-3.)+FB.slice(-4.5)+FB.slice(-6.2)
-ok_=lambda S:(lambda p:p[[abs(y)>3 and abs(y+57)>3 and abs(x)<119 and -72<y<64 and not(x<-56 and abs(y)<20) for x,y in p]] if len(p) else p)(pts((S^L_.offset(-1.))-mv.offset(2.6),2.2,2.))
+ok_=lambda S:(lambda p:p[[abs(y)>3 and abs(y+57)>3 and abs(x)<119 and -72<y<37 and not(x<-56 and abs(y)<20) for x,y in p]] if len(p) else p)(pts((S^L_.offset(-1.))-mv.offset(2.6),2.2,2.))
 s=spread(ok_(foot(NR)),4,far=30)
 for r_ in sorted(ROCK,key=lambda r:-r.volume()):      # rocks that print on their own get a pin or two as well
     if (r_.translate([0,0,.0])^NR).volume()<1: q=ok_(foot(r_)); t=spread(q,2,far=14) if len(q) else []; print('loose rock',np.round(r_.bounding_box()).astype(int).tolist(),'pins',len(t)); s=s+t
+for p in json.load(open('../out/wallpins.json')):
+    q=ok_(foot(NR)^CS([[(p[0]-4,p[1]-4),(p[0]+4,p[1]-4),(p[0]+4,p[1]+4),(p[0]-4,p[1]+4)]]))
+    if len(q) and all(np.hypot(*(np.array(p)-t))>12 for t in s): s.append(q[np.argmin(np.hypot(*(q-p).T))])
+    else: print('no pin at',p,len(q))
 J['castle to box']=[[round(float(a),1),round(float(b),1),0.] for a,b in s]; print('castle to box',J['castle to box']); boss=[]; lidh=[]
 for x,y in s: x,y=float(x),float(y); hole.append(cyl(R_,-.1,6.3,x=x,y=y,n=24)); lidh.append(cyl(R_,-6,1,x=x,y=y,n=24)); boss.append(cyl(3.2,-6.9,-2.9,x=x,y=y,n=32)); dow.append(cyl(1.,-5.9,6.1,x=x,y=y,n=24))
 # bow-tie keys, like a mason's iron cramps: long axis across the cut

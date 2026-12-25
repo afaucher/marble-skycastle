@@ -19,6 +19,6 @@ for n,m in ld.items():
             O.append(dict(n=n,m=mt[n],g=o,v=base64.b64encode(np.round(v*100).astype('<i2').tobytes()).decode(),f=base64.b64encode(np.asarray(f).astype('<u4').tobytes()).decode()))
         continue
     for w,o in OFF.items(): put(n,mt[n],split.cut(m,w),o)
-O+=[q for q in C['parts'] if q['n'] in('tray','lid','dowels')]+[dict(q,g=.72) for q in C['parts'] if q['n']=='forks']+[q for q in C['parts'] if q['n']=='cramps']
+O+=[q for q in C['parts'] if q['n'] in('tray','lid','dowels')]+[dict(q,g=.72) for q in C['parts'] if q['n']=='forks']+[q for q in C['parts'] if q['n'] in('cramps','screw ring')]
 for k,v in(('__MACH__',open('../out/mach.json').read()),('__CAST__',json.dumps(O,separators=(',',':'))),('__GAP__',json.dumps([q for q in g if q['a']!='Rolling balls'])),('__SIM__',open('../sim/clip.json').read())): p=p.replace(k,v)
 open('../style/real.html','w').write(p); print('page MB',len(p)/1e6)

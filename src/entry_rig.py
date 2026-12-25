@@ -78,6 +78,19 @@ def shaft(R=4.35):
     L0,L1=14.,ZE+32; s=dbar(R,FLAT,L0,L1)^(cyl(R-1,L0,L0+2,R)+cyl(R,L0+2,L1-2)+cyl(R,L1-2,L1,R-1))
     x0=(R*R-FLAT**2)**.5; y1=FLAT-.3; x1=(R*R-y1*y1)**.5; k=lambda q:M.extrude(CS([[(q*(x0-.3),FLAT+.001),(q*(x1+.001),y1),(q*(x1+1),FLAT+1),(q*(x0-.3),FLAT+1)][::q]]),L1).translate([0,0,1])
     return s-k(1)-k(-1)-cyl(1.05,-.5,20,n=32).rotate([-90,0,0]).translate([0,0,ZE+6])
+RW=1.9; RE=1.6                # ramp strip: half width (the slot in the printed body is 4.0 wide), half distance between the two edges the ball rolls on
+def rampc(y,s1=.27,s2=.16,yb=-37.,y0=-15.,up=0.):
+    """height of the ball's centre over the drop-in ramp: s1 on the last step, s2 before it, 8 mm blend; .20 on the last 4 mm so the ball clears the guide posts"""
+    y=np.asarray(y,float); d=y0-y; b=y0-yb; t=np.clip((d-b+4)/8,0,1); return feed(y0)+4+up-(s1-.20)*np.clip(d,0,4)+s1*np.minimum(d,b-4)+8*(s1*t+(s2-s1)*t*t/2)+s2*np.maximum(d-b-4,0)
+def ramp(split=-50.,**k):
+    """Drops into the slot of the body that is already printed. Two pieces, printed on their side, so the running edges are smooth along the way."""
+    dip=(16-RE*RE)**.5; ys=np.r_[np.linspace(-15.2,-88.6,140)]; top=lambda y:rampc(y,**k)-dip
+    def prof(off): return [(float(y),float(top(y)-off)) for y in ys]
+    low=[(-88.6,feed(-88.6)+6.4),(-81.6,feed(-81.6)-.7),(-81.6,feed(-81.6)-1.85),(-15.2,feed(-15.2)-1.85)]      # rests on the slot floor, clears the 45 degree kicker
+    m=yz(prof(0)+low,-RW,RW)
+    g=M.batch_boolean([M.hull_points(np.array([(x,y,top(y)-z) for y in(a,b) for x,z in((-RE-.3,-.3),(RE+.3,-.3),(-RE+.7,.7),(RE-.7,.7))],float)) for a,b in zip(ys[:-1],ys[1:])],OP); m-=g
+    A=m^box(-9,9,split+.1,0,0,200); B=(m^box(-9,9,-100,split-.1,0,200))      # front, rear
+    return A,B.translate([0,0,.0])
 def washer(): return cyl(6.,28,29.5)-cyl(4.65,20,40)
 def crank():
     z=CB+10.6; c=M.batch_hull([cyl(9,z,z+7),cyl(6.5,z,z+7,y=-42)])+cyl(6,z+7,z+9,4.5,y=-42)+cyl(4.5,z+9,z+27,y=-42)+cyl(4.5,z+27,z+28,3.5,y=-42)
