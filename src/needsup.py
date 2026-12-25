@@ -27,7 +27,12 @@ for z in np.arange(H/2,b[5],H):
             if not anc.is_empty():
                 P_=np.concatenate(anc.to_polygons())-[cx,cy]; an=np.sort(np.arctan2(P_[:,1],P_[:,0])); gap=np.max(np.diff(np.r_[an,an[0]+2*np.pi])); n=float(np.degrees(gap))
             kind='starts in mid-air' if isl else 'bridge' if n<190 else 'ledge'
-            R.append(dict(kind=kind,area=round(q.area(),1),width=round(2*lo+.2,1),at=[round(cx,1),round(cy,1),round(float(z),1)],box=[round(B[2]-B[0],1),round(B[3]-B[1],1)]))
+            l2,h2=0,40.
+            for _ in range(9):
+                r2=(l2+h2)/2
+                if (q-prev.offset(r2,J.Round,2.,24)).is_empty(): h2=r2
+                else: l2=r2
+            R.append(dict(reach=round(h2,1),kind=kind,area=round(q.area(),1),width=round(2*lo+.2,1),at=[round(cx,1),round(cy,1),round(float(z),1)],box=[round(B[2]-B[0],1),round(B[3]-B[1],1)]))
     prev=c
 g=m.to_mesh(); V=np.asarray(g.vert_properties)[:,:3]; F=np.asarray(g.tri_verts); t=trimesh.Trimesh(V,F,process=False); n=t.face_normals; ce=t.triangles_center
 ang=np.degrees(np.arcsin(np.clip(-n[:,2],-1,1))); rough=(ang>55)&(ce[:,2]>.3)&(ang<=70.5); flat=(ang>70.5)&(ce[:,2]>.3); A=t.area_faces

@@ -160,9 +160,9 @@ T67=1/np.tan(np.radians(67)); rev=lambda p:M.revolve(CS([p]),96)
 bush=rev([(3.2,160.2+T67*15),(18.2,157.9),(20.4,157.9),(20.4,163.6),(4.4,163.6+T67*16+.6),(4.4,171.4),(13.5,177.9),(23,171.4),(23.6,171.4),(23.6,181.5),(0,181.5),(0,173.7),(3.2,172.2)]); bush-=keepout; print('screw bearing',round(160.2+T67*15,1),'to 172.2')
 keep=keep+fin+cheek+bush
 # wheel tower: pierced stone pier with a round boss per wheel; stone arms carry the curved guides
-pier=box(-79,-65,16.2,20.8,-3,192)-add([xz(rarch(4,z+8,z-8),10,30).translate([UX,0,0]) for z in(20,74,134)])+add([ycyl(UX,z,9.5,15.6,21.4) for z in UC])+box(-81,-63,15.4,21.6,0,6)+rband(-80.4,-63.6,15.4,21.6,186,189,.8)+add([box(x-1.6,x+1.6,16.2,20.8,189,194) for x in(-77.4,-72,-66.6)])
+pier=box(-79,-65,16.2,20.8,-3,192)-add([xz(rarch(4,z+8,z-b_),10,30).translate([UX,0,0]) for z,b_ in((20,8),(74,2.5),(134,2.5))])+add([ycyl(UX,z,9.5,15.6,21.4) for z in UC])+box(-81,-63,15.4,21.6,0,6)+rband(-80.4,-63.6,15.4,21.6,186,189,.8)+add([box(x-1.6,x+1.6,16.2,20.8,189,194) for x in(-77.4,-72,-66.6)])
 pier=pier-add([ycyl(UX,z,2.7,-20,30) for z in UC])-ycyl(UX,-3,2.2,0,30)
-gd=[bx(i) for i in(38,39,40,41,43,44,45,46,48,49,50,51)]
+gd=[]
 for r,cz in zip(FULL['R'][16:22:2],UC):
     q=np.array(r['p'])[:,[0,2]]; nn=q-[UX,cz]; nn/=np.linalg.norm(nn,axis=1)[:,None]
     for a in range(len(q)-1):
@@ -170,7 +170,7 @@ for r,cz in zip(FULL['R'][16:22:2],UC):
         fx=lambda cs:cs if cs.area()>0 else CS([[tuple(v) for v in (q[a]+nn[a]*0,)]])
         for y0,y1,lo,hi in((3.4,5.6,-.7,4.2),(-5.6,-3.4,-.7,4.2),(-5.6,5.6,2.4,4.2)):
             pg=[q[a]+nn[a]*lo,q[a+1]+nn[a+1]*lo,q[a+1]+nn[a+1]*hi,q[a]+nn[a]*hi]; ar_=sum(pg[k][0]*pg[(k+1)%4][1]-pg[(k+1)%4][0]*pg[k][1] for k in range(4)); pg=pg if ar_>0 else pg[::-1]; gd.append(xz(CS([[tuple(map(float,v)) for v in pg]]),y0,y1))
-gd=add(gd)-al4-EV['lift wheels']-EV['lift gears']; gate=add([box(-45.6,-36.4,min(q*4.4,q*5.9),max(q*4.4,q*5.9),39,60) for q in(-1,1)])-add([xz(rarch(1.6,54,46,x=x),-9,9) for x in(-43.3,-38.7)])
+gd=add(gd)-al4-EV['lift wheels']-EV['lift gears']; gate=add([box(-45.6,-36.4,min(q*4.4,q*5.9),max(q*4.4,q*5.9),39,60)+M.hull_points(np.array([(x,q*y,z) for y in(3.6,5.9) for x,z in((-34.2,33.2),(-46.4,38.8),(-46.4,39.6),(-34.2,39.6))],float))-EV['lift wheels']-EV['lift gears']-EV['red balls'] for q in(-1,1)])-add([xz(rarch(1.6,54,46,x=x),-9,9) for x in(-43.3,-38.7)])
 # wheel house: stone wrapped round each C guide, so half of every wheel is open and half sits behind windows
 disc=lambda z,r,y0,y1:ycyl(UX,z,r,y0,y1,128)
 def tent(h,k=.45):      # trim an opening to a pointed head that carries itself: the peak goes where it keeps most of the opening
@@ -216,8 +216,8 @@ def skirt(c,o):      # space over the road: upright by the drum's side (o = how 
     pt=[np.array([p+m*u+[0,0,v] for u,v in sc]) for p,m in zip(c,n)]; return add([M.hull_points(np.r_[a,b]) for a,b in zip(pt,pt[1:])])
 hd_=box(-140,UX,YF[0],YB[1],40,150); sk0=skirt(lp1,0); fill_=(disc(104,RO+.25,YF[0]-.7,YB[1]+.7)^box(-140,UX,-30,40,40,150)^skirt(lp1,2.3))-sk0; print('corner fill',round(fill_.volume()),'cut by gears',{k:round((fill_^EV[k]).volume(),1) for k in('lift wheels','lift gears','red balls')})
 hs=[((h-sk0)+fill_) if i==1 else h for i,h in enumerate(hs)]
-house=add(hs)-add([gateway(T_[k]) for k in('p1','p2')])-add([sweep(T_[k]+[0,0,dz],5.3) for k in('p0','ret') for dz in(0,3.5)])-add([EV[k] for k in('lift wheels','lift gears','arms','balls','red balls','blue balls','base gears')])
-fp=box(-75,-69,YF[0]-.4,YF[1],0,186)-add([xz(rarch(1.5,z+3,z-8),-20,0).translate([UX,0,0]) for z in(22,74,134)])+add([ycyl(UX,z,8.,-10.6,-6.2) for z in UC])+box(-77,-67,-10.6,-6.8,1.5,5)+rband(-76.5,-67.5,-10.6,-6.4,183,186,.8)
+house=add(hs)-add([gateway(T_[k]) for k in('p1','p2','ret')])-add([sweep(T_[k]+[0,0,dz],5.3) for k in('p0','ret') for dz in(0,3.5)])-add([EV[k] for k in('lift wheels','lift gears','arms','balls','red balls','blue balls','base gears')])
+fp=box(-75,-69,YF[0]-.4,YF[1],0,186)-add([xz(rarch(1.5,z+3,z-b_),-20,0).translate([UX,0,0]) for z,b_ in((22,8),(74,2.5),(134,2.5))])+add([ycyl(UX,z,8.,-10.6,-6.2) for z in UC])+box(-77,-67,-10.6,-6.8,1.5,5)+rband(-76.5,-67.5,-10.6,-6.4,183,186,.8)
 fp=fp-add([ycyl(UX,z,2.7,-30,30) for z in UC])-add([sweep(T_[k],5.) for k in T_])
 house=add([q for q in (house+fp+pier).decompose() if q.volume()>60])-add([ycyl(UX,z,2.7,-30,30) for z in UC])-ycyl(UX,-3,2.2,-30,30)
 gd-=sk0; tie=add([((disc(z,37.6,-5.6,5.6)-disc(z,33.9,-9,9))^box(*sorted((UX,UX+(-1 if i==1 else 1)*60)),-30,40,-5,260)) for i,z in enumerate(UC)]+[((disc(z,37.6,-7.3,16.3)-disc(z,33.9,-30,40))^box(*sorted((UX,UX+(-1 if i==1 else 1)*(22 if i==0 else 17))),-30,40,z-40,z-20)) for i,z in enumerate(UC)])
@@ -226,6 +226,7 @@ wb_=lambda z,s_:((ycyl(UX,z,39.4,5.3,7.,128)-ycyl(UX,z,32.5,0,20,128))^box(*sort
 web=wb_(44,1)+wb_(104,-1)+wb_(164,1)+box(UX-17,UX+17,5.3,7.,66,82)+box(UX-17,UX+17,5.3,7.,126,142)
 gd+=tie-al4-EV['lift wheels']-EV['lift gears']-EV['base gears']-keepout; web=web-add([EV[k] for k in('lift wheels','lift gears','red balls','blue balls')])-add([sweep(T_[k]+[0,0,dz],5.) for k in T_ for dz in(0,2.)]); print('web',[(round(q.volume()),np.round(q.bounding_box()).tolist()) for q in web.decompose()]); wheel=house+gd+gate+web; import split as sp_
 sc_=(wheel^sp_.FRAME).rotate([90,0,0]).slice(5.3); fl_=(M.extrude(sc_,2.4).translate([0,0,5.3]).rotate([-90,0,0])^sp_.FRAME)-add([EV[k] for k in('lift wheels','lift gears','red balls','blue balls','base gears')])-add([sweep(T_[k]+[0,0,dz],5.) for k in T_ for dz in(0,2.)])-add([ycyl(UX,z,5.2,-30,30) for z in UC]); print('web filled out',round((fl_-wheel).volume()),np.round(fl_.bounding_box()).tolist()); wheel+=fl_; print('guide pieces after trim',[round(q.volume(),1) for q in gd.decompose()])
+exec(open('wheelfix.py').read()); wfa_=clr_(add(wf_add)); print('brackets: gears take',round(add(wf_add).volume()-wfa_.volume(),1)); wheel=wheel-add(wf_cut)+wfa_; wheel=add([q for q in wheel.decompose() if q.volume()>60]); print('wheel house pieces',[round(q.volume()) for q in wheel.decompose()])
 # tipping tower: forks for the dowels, zigzag castle stair up the back wall, balconies that turn each ball
 def fstop(fb,z,sx):      # resting stop: the back of the counterweight leans on this block at 4 degrees
     m=xz(CS([[(3.4,-3.),(3.4,-7.9),(-2.53,-10.4),(-2.74,-13.4),(5,-13.4),(9.1,-8),(9.1,-3.)][::-1]]),7,9.4); m=m if m.volume()>0 else xz(CS([[(3.4,-3.),(3.4,-7.9),(-2.53,-10.4),(-2.74,-13.4),(5,-13.4),(9.1,-8),(9.1,-3.)]]),7,9.4)
@@ -323,13 +324,14 @@ t2-=add([ycyl(UX,z,32.4,6.,19.,128)+ycyl(UX,z,30.4,-7.2,6.2,128)+ycyl(UX,z,35.2,
 wheel=wheel-(M.extrude(csp(ter2.buffer(.55)),40).translate([0,0,F2])-gd-pier)      # the drum's shoulder is cut back to the balcony floor
 print('t1',t1.num_tri(),round(t1.volume()),flush=True); print('t2',t2.num_tri(),round(t2.volume()),flush=True); print('terraces mm2',round(26*35.8),round(ter2.area),np.round(ter2.bounds).tolist())
 wheel=wheel+clear('terraces',t1+t2-add([sweep(c,4.85) for c in T_.values()]))
+wheel-=pxz([(-72.6,190),(-72.6,204.35),(-57.6,198.3),(-57.6,190)],5.7,16.2)      # crown of the top drum: the ceiling rises to its open edge
 exec(open('vaults.py').read())
 exec(open('backwall.py').read())
 ex=T_['p1'][:40]; exit_=add([M.batch_hull([M.sphere(4.05,32).translate(u.tolist()),M.sphere(4.05,32).translate(v.tolist())]) for u,v in zip(ex,ex[1:])])+(sweep(ex,4.7,24)^box(2.5,8,-26,-15,149.5,160))
 SLV=box(-35,-32.5,6.9,7.85,3.2,34.6)+box(-90.05,-89,-42.4,-39.7,-1,10.2)+box(-45.7,-44.8,-6,-4.3,45.5,54.8)      # slivers left by the gear clearances
 LB=box(-98.2,-90.9,-62.4,-51.6,8,17.8); print('under the landing: moving parts %.1f mm3'%(LB^mech).volume(),(LB^mech).bounding_box())
 LB=add([M.hull_points(np.array([(x,-57+q*y,z) for x in(-98.3,-90.7) for y,z in((6.2,11.9),(6.2,18.2),(0.,17.8),(0.,18.2))],float)) for q in(-1,1)])-mech      # the landing's floor rises from both sides like a small vault
-big=[q for q in (add([keep,tw,stair-slots,wheel,add(FORK),LB])-exit_-SLV).decompose() if q.volume()>20]; put('castle','stone',add(big)); [print('   piece %.0f mm3'%q.volume(),np.round(q.bounding_box(),0).tolist()) for q in sorted(big,key=lambda q:-q.volume())]
+big=[q for q in (add([keep,tw,stair-slots,wheel,add(FORK),LB])-exit_-SLV).decompose() if q.volume()>20]; P[:]=[p for p in P if p['n']!='vaults']; exec(open('handfix.py').read()); put('vaults','stone',vault); put('castle','stone',add(big)); [print('   piece %.0f mm3'%q.volume(),np.round(q.bounding_box(),0).tolist()) for q in sorted(big,key=lambda q:-q.volume())]
 # ---- rock: one spire behind the keep, broken cliffs at the feet
 def cliff(L): return add([rock(r,FL-2,z,sd,flare=fl,nt=64 if r>10 else 40,dz=1.8,waist=.05).translate([x,y,0]) for x,y,r,z,sd,fl in L])
 spire=[(-3,58,10,244,201,.5),(6,55,9.5,228,231,.5),(-9,53,8.5,210,232,.5),(13,58,9,204,203,.4),(-17,58,9,186,202,.4),(3,47,6.5,150,233,.4),(20,52,7,150,234,.4),(-23,52,7,128,235,.4),(-29,59,8,104,204,.3),(29,59,8,84,205,.3),(-40,58,7,46,206,.3),(41,58,6,34,207,.3)]
