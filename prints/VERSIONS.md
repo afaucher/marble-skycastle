@@ -1,0 +1,29 @@
+# Current test prints
+
+Print the file listed here. A higher number in the same name replaces every lower one.
+
+| Test | File | What changed in this version |
+|---|---|---|
+| 1 Fits plate | `fits_v3.stl` | Looser bearing seats and sleeves, clips that snap, a notched shaft to try them on |
+| 2 Screw entry | `steeper_ramp_v1.stl` | First version |
+| 3 Road slopes | `road_slopes_v1.stl` | First version |
+| 4 Camshaft | `cam_frame_v2.stl` | Longer crank bearing, gears 0.3 mm further apart |
+| 4 Camshaft | `cam_parts_v4.stl` | Steps have 45 degree undersides instead of flat ledges (v3: shaft holes sized from the fits plate) |
+| 5 Lifting wheels | `wheel_frame_v2.stl` | Shaft holes 0.1 mm wider, from the fits plate |
+| 5 Lifting wheels | `wheel_parts_v2.stl` | Shaft holes sized from the fits plate |
+| 6 Tipping arms | `tip_arms_v2.stl` | Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel |
+| 6 Tipping arms | `tip_forks_v2.stl` | Dowel holes 2.2 mm so the dowel can be pressed in |
+| 6 Tipping arms | `tip_stand_v2.stl` | Slimmer |
+
+## History
+
+- `fits` v3: Looser bearing seats and sleeves, clips that snap, a notched shaft to try them on
+- `steeper_ramp` v1: First version
+- `road_slopes` v1: First version
+- `cam_frame` v2: Longer crank bearing, gears 0.3 mm further apart
+- `cam_parts` v4: Steps have 45 degree undersides instead of flat ledges (v3: shaft holes sized from the fits plate)
+- `wheel_frame` v2: Shaft holes 0.1 mm wider, from the fits plate
+- `wheel_parts` v2: Shaft holes sized from the fits plate
+- `tip_arms` v2: Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel
+- `tip_forks` v2: Dowel holes 2.2 mm so the dowel can be pressed in
+- `tip_stand` v2: Slimmer

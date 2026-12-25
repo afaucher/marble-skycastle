@@ -32,3 +32,13 @@ pub/
 config.json
 *.env
 sim/balls3
+testpiece/fits.stl
+testpiece/road_slopes.stl
+testpiece/steeper_ramp.stl
+testpiece/cam_parts.stl
+testpiece/cam_frame.stl
+testpiece/wheel_parts.stl
+testpiece/wheel_frame.stl
+testpiece/tip_arms.stl
+testpiece/tip_forks.stl
+testpiece/tip_stand.stl

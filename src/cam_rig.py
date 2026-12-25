@@ -5,8 +5,8 @@ N,P,RC,E,PH0,DPH,A=6,9.,8.5,5.,-46.4,75.,22.; BO=4.2; SK=20.374+.3; GX=-16.5; ZW
 SA,CA=np.sin(np.radians(A)),np.cos(np.radians(A)); tz=lambda x,h=ZW:(h-x*SA)/CA      # height of the table under local x
 hul=lambda p:M.hull_points(np.array(p,float)); yz_=lambda Q,x0,x1:M.extrude((lambda c:c if c.area()>0 else CS([Q[::-1]]))(CS([Q])),x1-x0).transform([[0,0,1,x0],[1,0,0,0],[0,1,0,0]])
 def step():      # foot on z=0, castle's shape; the foot is 3.2 wide so the hubs between the cams clear it
-    b=[hul([(x,y,z) for y in(-4,4) for x,z in((-4.25,1.5),(4.25,1.5),(-4.25,16.46),(4.25,11.55))]),box(-1.6,1.6,-4,4,0,1.6)]
-    for s in(-1,1): b+=[box(-1.2,1.2,*sorted((s*4.65,s*5.9)),3.6,16.2)+hul([(x,s*y,z) for x in(-1.2,1.2) for y,z in((4.65,2.35),(4.65,3.7),(5.9,3.6),(5.9,3.7))]),box(-1.2,1.2,*sorted((s*3.9,s*4.7)),1.9,12.9)]
+    b=[hul([(x,y,z) for y in(-4,4) for x,z in((-1.6,.7),(1.6,.7),(-4.25,3.35),(4.25,3.35),(-4.25,16.46),(4.25,11.55))]),box(-1.6,1.6,-4,4,0,.8)]      # 45 degree underside: prints cleanly and still clears the hubs
+    for s in(-1,1): b+=[box(-1.2,1.2,*sorted((s*4.65,s*5.9)),3.6,16.2)+hul([(x,s*y,z) for x in(-1.2,1.2) for y,z in((4.65,2.35),(4.65,3.7),(5.9,3.6),(5.9,3.7))]),hul([(x,s*y,z) for x in(-1.2,1.2) for y,z in((3.9,1.6),(4.7,2.4),(3.9,12.9),(4.7,12.9))])]
     return b
 Y0,Y1,YB,ZR,ZT=4.6,6.15,7.35,14.3,30.3; XE,XX=-4.6,(N-1)*P+4.6; LN=np.tan(np.radians(28))
 cin=lambda x:25.5+(XE-x)*LN; cex=lambda x:27.5-(x-XX)*LN      # ball centre on the way in and out: 6 degrees downhill in the room

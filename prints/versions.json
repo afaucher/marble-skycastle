@@ -1,0 +1,112 @@
+{
+ "steeper_ramp": {
+  "v": 1,
+  "sha1": "11769cd536a0e634cb1e500ec4f25364b7a5ec27",
+  "test": "2 Screw entry",
+  "log": [
+   [
+    1,
+    "First version"
+   ]
+  ]
+ },
+ "road_slopes": {
+  "v": 1,
+  "sha1": "8ac198a662289c03a77a1c2bfbe0c09e6bbdcb76",
+  "test": "3 Road slopes",
+  "log": [
+   [
+    1,
+    "First version"
+   ]
+  ]
+ },
+ "fits": {
+  "v": 3,
+  "sha1": "487101c7fff56be4c39fddb12cb649f022a1919e",
+  "test": "1 Fits plate",
+  "log": [
+   [
+    3,
+    "Looser bearing seats and sleeves, clips that snap, a notched shaft to try them on"
+   ]
+  ]
+ },
+ "cam_frame": {
+  "v": 2,
+  "sha1": "16c210f901b83f6982d647a01d61aec977bf173e",
+  "test": "4 Camshaft",
+  "log": [
+   [
+    2,
+    "Longer crank bearing, gears 0.3 mm further apart"
+   ]
+  ]
+ },
+ "cam_parts": {
+  "v": 4,
+  "sha1": "ab9b002b3d3d3d55a27d650adf07a4e78b112fa3",
+  "test": "4 Camshaft",
+  "log": [
+   [
+    4,
+    "Steps have 45 degree undersides instead of flat ledges (v3: shaft holes sized from the fits plate)"
+   ]
+  ]
+ },
+ "wheel_frame": {
+  "v": 2,
+  "sha1": "5c661840441260caacd2a710f6ad191eabc5524d",
+  "test": "5 Lifting wheels",
+  "log": [
+   [
+    2,
+    "Shaft holes 0.1 mm wider, from the fits plate"
+   ]
+  ]
+ },
+ "wheel_parts": {
+  "v": 2,
+  "sha1": "372720666b5e04aeea8c1c26e8330bb71a45763b",
+  "test": "5 Lifting wheels",
+  "log": [
+   [
+    2,
+    "Shaft holes sized from the fits plate"
+   ]
+  ]
+ },
+ "tip_stand": {
+  "v": 2,
+  "sha1": "f1d69d044a61741d6fb1f1e5049ee65d7a3a6d98",
+  "test": "6 Tipping arms",
+  "log": [
+   [
+    2,
+    "Slimmer"
+   ]
+  ]
+ },
+ "tip_arms": {
+  "v": 2,
+  "sha1": "d5856d299901c21e51db73cde8a60ab30e8b5147",
+  "test": "6 Tipping arms",
+  "log": [
+   [
+    2,
+    "Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel"
+   ]
+  ]
+ },
+ "tip_forks": {
+  "v": 2,
+  "sha1": "8aa8d938ecc6fd2f7eae1c56bed22373f87dc2fb",
+  "test": "6 Tipping arms",
+  "log": [
+   [
+    2,
+    "Dowel holes 2.2 mm so the dowel can be pressed in"
+   ]
+  ]
+ }
+}

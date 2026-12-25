@@ -1,11 +1,15 @@
 """Test 3: two tipping arms on 2 x 12 mm dowels, cut from the castle's own arms, forks and wall positions. Castle coordinates; z 122 is the table."""
-import sys,json,struct; from style import *; from stairarm import arm,props,rarch; import split
+import sys,json,struct; from style import *; from stairarm import arm as arm_,props,rarch; import split
+RF,RA=1.10,1.20      # holes lying down, measured on the fits plate with a real 2 mm dowel: 1.10 needs a tool to push in, 1.15 falls out; the arms must swing, so a little more
+pin_=lambda r,y0,y1:M.cylinder(y1-y0,r,r,48).rotate([-90,0,0]).translate([0,y0,0])
+def arm(*a): return arm_(*a)-pin_(RA,8.6,18.)
 ZT,DZ,XL,XR=181.,31.,64.,100.; ZB=122.
 def xzp(P,y0,y1): c=CS([P]); return xz(c if c.area()>0 else CS([P[::-1]]),y0,y1)
 def yzp(P,x0,x1): c=CS([P]); c=c if c.area()>0 else CS([P[::-1]]); return M.extrude(c,x1-x0).transform([[0,0,1,x0],[1,0,0,0],[0,1,0,0]])
 forks=sorted(split.load((),extra=True)['forks'].decompose(),key=lambda q:-q.bounding_box()[5])[:2]
 def pose(i,a): m=arm(i>0,6.5).rotate([0,float(a),0]); m=m if i==0 else m.mirror((1,0,0)); return m.translate([XL if i==0 else XR,0,ZT-i*DZ])
 forks=[f+box(*sorted(((XL if i==0 else XR)+s*11,(XL if i==0 else XR)+s*16)),18.9,23.4,ZT-i*DZ-2.5,ZT-i*DZ+3.5) for i,(f,s) in enumerate(zip(forks,(1,-1)))]      # tongue runs to the top face, so the fork prints flat
+forks=[f-pin_(RF,6.,19.).translate([x,0,z]) for f,(x,z) in zip(forks,((XL,ZT),(XR,ZT-DZ)))]
 # room: every position of both arms plus 0.7 mm all round, and the pockets the forks plug into
 g_=[(x,y,z) for x in(-.7,.7) for y in(-.7,.7) for z in(-.7,.7)]
 sw=add([pose(i,q).translate(d) for i in(0,1) for q in np.linspace(0,24,7) for d in g_])

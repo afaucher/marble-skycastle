@@ -17,14 +17,16 @@ Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8
 `testpiece/needs_support_now.png` shows where the castle still has unsupported spots (none that hang free at the moment).
 
 ## Test prints
+The current files are in `prints/`, with a version number in each name; `prints/VERSIONS.md` lists them and what changed. `src/release.py` gives a file its next number. The names below leave the number out.
+
 1. Screw entry: `screw_v3.stl`, `shaft_v2.stl`, and `steeper_ramp.stl`, which drops into the printed body
 2. Road slopes: `road_slopes.stl`, lanes at 3, 5, 7 and 9 degrees with two groove shapes
 3. Tipping arms: `tip_stand.stl`, `tip_forks.stl`, `tip_arms.stl` (small supports for the arms only), with 8 mm steel balls and two 2 x 12 mm dowels
 4. Fits plate: `fits.stl`, bearing seats, shafts, dowels, keys and the screw's bearing ring at several gaps (more dots = looser)
-   - Measured on the fits plate (P1S, PLA): 609 bearing seat 24.16 mm (1 dot); post through the bearing 8.92 mm; flat-sided shaft hole +0.15 mm a side is a friction fit (3 dots), +0.20 used where it only has to pass; round hole a 5 mm shaft spins in 5.4 mm (2 dots); C-clips hold but have too much end play (1.6 mm clip in a 1.9 mm notch). In use in the camshaft and wheel tests; the drive test still has the old sizes. Dowels, keys and plugs not reported yet.
+   - Measured on the fits plate (P1S, PLA): 609 bearing seat 24.16 mm (1 dot); post through the bearing 8.92 mm; flat-sided shaft hole +0.15 mm a side is a friction fit (3 dots), +0.20 used where it only has to pass; round hole a 5 mm shaft spins in 5.4 mm (2 dots); C-clips hold but have too much end play (1.6 mm clip in a 1.9 mm notch). Real 2 mm dowel: upright hole 2.30 mm is a very tight press; hole lying down 2.20 mm is a press with a tool, 2.30 mm falls out (so 2.40 mm to swing freely). Bow-tie key +0.10 mm a side is a light push that then stays, +0.15 no effort; square plug +0.10 mm firm, +0.15 falls out. The castle still has its old sizes.
 5. Camshaft and steps: `cam_frame.stl`, `cam_parts.stl` (`cam_rig.py`, `sim/crank_sim.py` drives it only by a push on the crank handle)
 6. Lifting wheels: `wheel_frame.stl`, `wheel_parts.stl` (`wheel_rig.py`; `sim/wheel_crank.py` drives it only by a push on the crank handle). To carry over to the castle: hand-off rails 2.6 mm from centre at radius 33.7 (the old shape jams with rough plastic), plain 3.8 mm wheels, wheel 2 set 2 degrees ahead, funnel at the way in, no arm closer than 5.6 mm to the centre plane where balls pass. The same shape between wheels 2 and 3 is not simulated yet
-7. Motor and base gears: `drive_frame.stl`, `drive_parts.stl` (`drive_rig.py`; `sim/drive_sim.py` drives it from the crank or the motor pinion). To carry over to the castle: bearing seats 24.32 mm across (a printed 24.15 mm seat was a very tight push fit), C-clips with real snap lips, the worm pair's 30 degree flanks and shorter teeth
+7. Motor and base gears: `drive_frame.stl`, `drive_parts.stl` (`drive_rig.py`; `sim/drive_sim.py` drives it from the crank or the motor pinion). To carry over to the castle: bearing seats 24.16 mm across, C-clips with real snap lips, the worm pair's 30 degree flanks and shorter teeth
 
 The machine runs on steel balls. To carry over to the castle: fork tongues that run to the top face (as in `tip_rig.py`), so the forks print flat.
 
