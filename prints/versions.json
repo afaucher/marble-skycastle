@@ -108,5 +108,27 @@
     "Dowel holes 2.2 mm so the dowel can be pressed in"
    ]
   ]
+ },
+ "drive_frame": {
+  "v": 3,
+  "sha1": "e36411c626ca5e45e4e7eff47b3c92083343df8d",
+  "test": "7 Motor and gears",
+  "log": [
+   [
+    3,
+    "Bearing seats 24.16 mm, as measured on the fits plate"
+   ]
+  ]
+ },
+ "drive_parts": {
+  "v": 3,
+  "sha1": "873056b0891b0813657d67538189399e45b6c051",
+  "test": "7 Motor and gears",
+  "log": [
+   [
+    3,
+    "Shaft holes, bearing posts, motor pinion hole and thicker clips, all from the fits plate"
+   ]
+  ]
  }
 }

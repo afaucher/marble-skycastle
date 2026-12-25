@@ -14,6 +14,8 @@ Print the file listed here. A higher number in the same name replaces every lowe
 | 6 Tipping arms | `tip_arms_v2.stl` | Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel |
 | 6 Tipping arms | `tip_forks_v2.stl` | Dowel holes 2.2 mm so the dowel can be pressed in |
 | 6 Tipping arms | `tip_stand_v2.stl` | Slimmer |
+| 7 Motor and gears | `drive_frame_v3.stl` | Bearing seats 24.16 mm, as measured on the fits plate |
+| 7 Motor and gears | `drive_parts_v3.stl` | Shaft holes, bearing posts, motor pinion hole and thicker clips, all from the fits plate |
 
 ## History
 
@@ -27,3 +29,5 @@ Print the file listed here. A higher number in the same name replaces every lowe
 - `tip_arms` v2: Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel
 - `tip_forks` v2: Dowel holes 2.2 mm so the dowel can be pressed in
 - `tip_stand` v2: Slimmer
+- `drive_frame` v3: Bearing seats 24.16 mm, as measured on the fits plate
+- `drive_parts` v3: Shaft holes, bearing posts, motor pinion hole and thicker clips, all from the fits plate

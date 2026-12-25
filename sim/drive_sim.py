@@ -28,7 +28,7 @@ def crownteeth(c):
 def phase(a,b,rot_,N):      # turn b until it sits in the middle of the free play
     ok=[i for i in range(48) if (a^rot_(b,360/N*i/48)).volume()<2e-4]; assert ok
     i=ok[0]; lo,hi=play(lambda q:(a^rot_(b,float(q))).volume()<2e-4,360/N*i/48,200/N); return (lo+hi)/2
-def model(drive,mu,swell,dt,ring_mu=.02,CL=.12):
+def model(drive,mu,swell,dt,ring_mu=.02,CL=.15):
     from drive_mesh import solids,rot; mg,cp,wo,mp,cr,ww=solids(swell); main,st,wd,mpp=placed()
     pc=phase(cp,cr,rot['stub'],36); pw=phase(wo,ww,rot['wheel'],18); pm=phase(mg,mp,rot['motor'],12)
     b=B-2.13*swell; X=[]; nm=[0]
@@ -46,7 +46,7 @@ def model(drive,mu,swell,dt,ring_mu=.02,CL=.12):
         return ''.join(facets(2.5+CL,p,q,A_,.5,8,13)+''.join(f'<geom type="box" size="1.5 .55 {(q-p)/2}" pos="0 {s*(2+CL+.55)} {(p+q)/2}" contype="8" conaffinity="13" density="0"/>' for s in(-1,1)) for p,q in S)
     def shaft(L,notch,cl,head,n,ct):      # local z from the T head (0) towards the free end
         ang=np.radians(np.r_[np.linspace(-53.13,53.13,12),np.linspace(126.87,233.13,12)]); P=[(2.5*np.cos(a),2.5*np.sin(a)) for a in ang]
-        return G([(x,y,z) for x,y in P for z in(0,L)],ct,8|(1 if ct&2 else 0),f' name="{n}"')+f'<geom type="box" size="4.5 2 1" pos="0 0 1" contype="{ct}" conaffinity="9" density="0" name="{n}_head"/>'+''.join(cy(4.4,z,z+1.6,ct,9,f'{n}_{k}') for k,z in cl)+mass(2.3,0,L)
+        return G([(x,y,z) for x,y in P for z in(0,L)],ct,8|(1 if ct&2 else 0),f' name="{n}"')+f'<geom type="box" size="4.5 2 1" pos="0 0 1" contype="{ct}" conaffinity="9" density="0" name="{n}_head"/>'+''.join(cy(4.4,z,z+1.76,ct,9,f'{n}_{k}') for k,z in cl)+mass(2.3,0,L)
     W=[]; ring='friction="%g .005 .0001" priority="1"'%ring_mu; full=[(t,.62,0) for t in range(0,360,15)]
     W.append(f'<body pos="0 0 {ZA}" euler="0 90 0">'+facets(4.485,XA-3.,XA+3.,full,.62,1,0,ring,'rA')+facets(4.485,XB-3.5,XB+3.5,full,.62,1,0,ring,'rB')+'</body>')
     W.append('<body pos="0 0 0">'+facets(4.485,-1.96,5.04,full,.62,1,0,ring,'rC')+'</body>'); hole=[(45,1.9,-.6),(135,1.9,.6)]+[(t,.75,0) for t in range(165,376,30)]
@@ -55,11 +55,11 @@ def model(drive,mu,swell,dt,ring_mu=.02,CL=.12):
     ws=lambda V,x:np.asarray(V)+[0,0,x]
     # long shaft: written along +x with its head at the motor end
     sg=shaft(MS[0],0,[],2,'ms',4); Lm=MS[0]; end=HD-Lm; P=[(2.5*np.cos(a),2.5*np.sin(a)) for a in np.radians(np.r_[np.linspace(-53.13,53.13,12),np.linspace(126.87,233.13,12)])]
-    s=G([(x,y,z) for x,y in P for z in(end,HD)],4,8,' name="ms"')+f'<geom type="box" size="4.5 2 1" pos="0 0 {HD-1}" contype="4" conaffinity="9" density="0" name="ms_head"/>'+''.join(cy(4.4,z,z+1.6,4,9 if k!='c2' else 8,'ms_'+k) for k,z in(('c1',XP-5.25),('c2',XA+3.6),('c3',XW-11.7),('c6',CK+4.05),('c7',CK-1.7)) if drive=='crank' or k in('c1','c2','c3'))+mass(2.3,end,HD); bod('ms',am,0,s)
+    s=G([(x,y,z) for x,y in P for z in(end,HD)],4,8,' name="ms"')+f'<geom type="box" size="4.5 2 1" pos="0 0 {HD-1}" contype="4" conaffinity="9" density="0" name="ms_head"/>'+''.join(cy(4.4,z,z+1.76,4,9 if k!='c2' else 8,'ms_'+k) for k,z in(('c1',XP-5.35),('c2',XA+3.6),('c3',XW-11.85),('c6',CK+4.05),('c7',CK-1.85)) if drive=='crank' or k in('c1','c2','c3'))+mass(2.3,end,HD); bod('ms',am,0,s)
     pt,b1=teeth(spur(12,1.,7.,b-2.13*swell),12,0,7.,2); x0=XP-3.5
-    bod('pinion',am,0,''.join(G(ws(V,x0),16,32) for V in pt)+bore_(x0,XB+3.35)+cy(5.8,x0+7.1,XB-3.55,2,1,'pin_hub')+cy(4.38,x0+7.1,XB+3.35,2,1)+mass(5.,x0,XB-3.5))
+    bod('pinion',am,0,''.join(G(ws(V,x0),16,32) for V in pt)+bore_(x0,XB+3.35)+cy(5.8,x0+7.1,XB-3.55,2,1,'pin_hub')+cy(4.46,x0+7.1,XB+3.35,2,1)+mass(5.,x0,XB-3.5))
     x0=XW-10; bw=BW-2.31*swell; n1=XA-3.55; n2=XA+3.4
-    bod('worm',am,0,''.join(G(ws(V,x0),64,128) for V in thread(bw))+bore_(x0,n2)+cy(4.38,n1,n2,2,1)+mass(5.6,x0,n1))
+    bod('worm',am,0,''.join(G(ws(V,x0),64,128) for V in thread(bw))+bore_(x0,n2)+cy(4.46,n1,n2,2,1)+mass(5.6,x0,n1))
     gt,b2=teeth(spur(42,.8,5.,b),42,0,5.,1); hub=XB+3.55
     bod('gear42',am,0,(''.join(G(ws(V,GX0),256,512) for V in gt) if drive=='motor' else '')+bore_(hub,GX1)+cy(6.,hub,GX0+.1,2,1,'g42_hub')+mass(15.,GX0,GX1))
     if drive=='crank': bod('crank',am,0,bore_(CK,CK+4)+mass(5.5,CK,CK+4)+mass(5.,CK,CK+4,0,-8.5)+mass(3.,CK-9,CK+4,0,-17.))
@@ -67,9 +67,9 @@ def model(drive,mu,swell,dt,ring_mu=.02,CL=.12):
     f0=f'euler="0 0 {pc}"'
     bod('stub',f0,0,G([(x,y,z) for x,y in P for z in(-14.05,12.35)],4,8,' name="st"')+'<geom type="box" size="4.5 2 1" pos="0 0 -13.05" contype="4" conaffinity="8" density="0" name="st_head"/>'+cy(6.,5.12,6.6,2|4,9,'st_pointer')+mass(2.3,-14,12)+mass(6.,5.1,8.8))
     ct_,b3=crownteeth(cr if swell==0 else cr); bod('crown',f0,0,''.join(G(V,32,16) for V in ct_)+bore_(-12.,-8.9)+facets(11.4,-10.5,-8.9,[(t,1.5,0) for t in range(0,360,15)],1.5,8,13)+mass(14.,-12,-9.5))
-    bod('sleeve',f0,0,bore_(-8.9,4.85)+facets(11.4,-8.9,-7.3,[(t,1.5,0) for t in range(0,360,15)],1.5,8,13)+cy(6.,-8.9,-2.0,2,1,'sl_flange')+cy(4.38,-2.1,4.85,2,1)+mass(5.,-8.9,4.8))
+    bod('sleeve',f0,0,bore_(-8.9,4.85)+facets(11.4,-8.9,-7.3,[(t,1.5,0) for t in range(0,360,15)],1.5,8,13)+cy(6.,-8.9,-2.0,2,1,'sl_flange')+cy(4.46,-2.1,4.85,2,1)+mass(5.,-8.9,4.8))
     f0=f'pos="{XW} 0 -3" euler="-90 0 0"'; q=np.radians(-pw); wq='pos="%g 0 -3" quat="%.8f %.8f %.8f %.8f"'%(XW,*qmul((np.cos(np.radians(pw)/2),0,np.sin(np.radians(pw)/2),0),(np.cos(-np.pi/4),np.sin(-np.pi/4),0,0)))
-    bod('wshaft',wq,0,G([(x,y,z) for x,y in P for z in(-9.05,-9.05+WS[0])],4|2,9,' name="ws"')+'<geom type="box" size="4.5 2 1" pos="0 0 -8.05" contype="6" conaffinity="9" density="0" name="ws_head"/>'+cy(4.4,18.2,19.8,6,9,'ws_clip')+mass(2.3,-9,13))
+    bod('wshaft',wq,0,G([(x,y,z) for x,y in P for z in(-9.05,-9.05+WS[0])],4|2,9,' name="ws"')+'<geom type="box" size="4.5 2 1" pos="0 0 -8.05" contype="6" conaffinity="9" density="0" name="ws_head"/>'+cy(4.4,18.2,19.96,6,9,'ws_clip')+mass(2.3,-9,13))
     wt,b4=teeth(wheel_(bw),18,float(np.degrees(7*np.tan(np.radians(ms.WH))/(9/np.cos(np.radians(ms.WH))))),7.,4); bod('wwheel',wq,0,''.join(G(ws(V,-3.5),128,64) for V in wt)+bore_(-3.5,7.8)+mass(8.5,-3.5,3.5))
     bod('gdrive',wq,0,bore_(8.,14.7)+mass(15.,8,13))
     if drive=='motor':
@@ -77,7 +77,7 @@ def model(drive,mu,swell,dt,ring_mu=.02,CL=.12):
     xml=f'<mujoco><compiler angle="degree"/><option timestep="{dt}" gravity="0 0 -9810" integrator="implicitfast" cone="elliptic" impratio="5"/><size memory="200M"/><default><geom friction="{mu} .005 .0001" solref="{max(6e-4,2.5*dt)} 1" solimp=".98 .998 .004"/></default><asset>{"".join(X)}</asset><worldbody>{"".join(W)}</worldbody></mujoco>'
     return mujoco.MjModel.from_xml_string(xml),(b1,b2,b3,b4)
 def qmul(a,b): w,x,y,z=a; W_,X_,Y_,Z_=b; return (w*W_-x*X_-y*Y_-z*Z_,w*X_+x*W_+y*Z_-z*Y_,w*Y_-x*Z_+y*W_+z*X_,w*Z_+x*Y_-y*X_+z*W_)
-def run(name,drive,mu,swell,dirn=1,T_=6.,dt=1e-4,LW=7.,LC=3.,rpm=60,cap=1e7,CL=.12):
+def run(name,drive,mu,swell,dirn=1,T_=6.,dt=1e-4,LW=7.,LC=3.,rpm=60,cap=1e7,CL=.15):
     t_=time.time(); m,info=model(drive,mu,swell,dt,CL=CL); d=mujoco.MjData(m); bid=lambda n:m.body(n).id; B_={n:bid(n) for n in('ms','pinion','worm','gear42','stub','crown','sleeve','wshaft','wwheel','gdrive')}
     w=dirn*rpm*2*np.pi/60; ang=dict.fromkeys(B_,0.); F=0.; k=0; Fs=[]; dep=0.; lag=[]; ax={}; deep={}; wk=np.zeros(4); jam=None; last=0.; pw_in=0.; tilt=dict(ms=0.,worm=0.,crown=0.,wwheel=0.); setup=time.time()-t_
     axis={n:(0 if n in('ms','pinion','worm','gear42') else 2 if n in('stub','crown','sleeve') else 1) for n in B_}; ids=np.array(list(B_.values())); ai=np.array([axis[n] for n in B_]); A_=np.zeros(len(B_)); names=[m.geom(i).name for i in range(m.ngeom)]; sg=lambda x:np.tanh(x/.05)
