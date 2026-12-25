@@ -13,22 +13,29 @@ FP=[]
 for i in(0,1):
     x_,z_,s_=(XL,ZT,1) if i==0 else (XR,ZT-DZ,-1); fb=lambda u0,u1,y0,y1,w0,w1:box(*sorted((x_+s_*u0,x_+s_*u1)),y0,y1,z_+w0,z_+w1)
     FP+=[fb(10.92,16.08,18,23.6,-2.58,3.58)+M.batch_hull([fb(10.92,16.08,18,23.6,3.5,3.58),fb(13.4,13.6,18,23.6,4.7,4.71)])]
-Y0,Y1=19.12,24.6
-body=box(20,117,-22,Y1,ZB,ZB+3)+box(46.5,115.5,Y0,Y1,ZB,193)                                        # table plate, back wall
-body-=xz(rarch(8,ZB+24,ZB+12,x=64),0,40)+xz(rarch(8,162,152,x=64),0,40)+xz(rarch(8,ZB+24-8,ZB+8,x=100),0,40)            # windows: less plastic
-body+=box(112.17,115.5,-19.5,Y1,ZB,193)-yzp([(-16.3,ZB+3),(-16.3,146.),(0,153),(16.6,146),(16.6,ZB+3)],100,130)       # right wall with the gate the second arm's tail swings through
-body+=xzp([(112.3,157.2),(105.8,163.6),(105.8,193),(112.3,193)],-19.5,Y1)                                   # the ball off the first arm bounces here, as in the tower
-# catch tray, with a low divider that keeps balls away from the second arm's weight
-body+=box(20,117,-22,-19.6,ZB,ZB+12)+box(20,22,-22,Y1,ZB,ZB+12)+box(91,93,-22,Y1,ZB,ZB+9)+box(20,48,Y1-2.4,Y1,ZB,ZB+15)
+Y0,Y1=19.12,24.6; FL=ZB+3                                # FL: tray floor the balls land on; the stand's underside is 1.2 below
+bz=FL-1.2
+body=box(21.1,93,-20.5,20.02,bz,FL)+box(92,115.5,-20.5,-14,bz,FL)+box(92,115.5,14,Y1,bz,FL)+box(110,115.5,-20.5,Y1,bz,FL)      # thin tray, open under the second arm's weight
+body+=box(71,93,14,Y1,bz,FL)+box(73.4,90.6,Y0,Y1,bz,158)+box(73.4,81.6,Y0,Y1,bz,189.5)                      # one post holds both forks
+body+=M.batch_hull([box(81.5,90.6,Y0,Y1,157.9,158),box(81.5,81.6,Y0,Y1,167,167.1)])
+body+=add([box(q-.6,q+.6,12,Y1,bz,FL+.1)+yzp([(8,FL-.1),(Y0+.5,FL-.1),(Y0+.5,FL+14)],q-.6,q+.6) for q in(74.0,90.0)])           # gussets at the post's foot
+# gate: two legs lean in to a plate the ball off the first arm bounces on
+gate=yzp([(20,FL-.1),(20,144.5),(9.5,155),(9.5,193),(-9.5,193),(-9.5,159.),(-20,148.5),(-20,FL-.1)],112.17,115.5)
+gate-=yzp([(17,0),(17,141),(10.4,147.6),(10.4,148.61),(0,153),(-17,145.85),(-17,0)],100,130)      # the roof (0,153)..(10.4,148.6) is what stops the second arm; the front corner is open so that arm can be put in
+body+=gate
+body+=xzp([(112.3,157.2),(105.8,163.6),(105.8,193),(112.3,193)],-9.5,9.5)-xzp([(112.3,161.),(107.,166.2),(107.,199),(112.3,199)],-8.5,8.5)
+body+=box(21.1,115.5,-20.5,-19.6,bz,ZB+12)+box(21.1,22,-20.5,20.02,bz,ZB+12)+box(91,91.9,-20.5,20.02,bz,ZB+9)+box(21.1,115.5,Y0,20.02,bz,ZB+12)      # rims and the divider that keeps balls off the weight
 # feed: drop one ball in the cup at the top; it reaches the first arm at the speed it has in the castle
-P0,P1=np.array([24.,0,190.6]),np.array([49.3,0,182.65]); t_=(P1-P0)/np.linalg.norm(P1-P0)
-def path(r,d=0): 
-    q=[P0+[0,0,d],P1+[0,0,d]]; return M.batch_hull([M.sphere(r,32).translate(p.tolist()) for p in q])
+P0,P1=np.array([24.,0,190.6]),np.array([49.3,0,182.65])
 sl=(P1-P0)[2]/(P1-P0)[0]; zc=lambda x:P0[2]+sl*(x-P0[0])
-ch=xzp([(18.,zc(18)+4),(49.4,zc(49.4)+4),(49.4,zc(49.4)-8),(46.4,zc(46.4)-14),(46.4,ZB),(18,ZB)],-7,7)
-V=M.batch_hull([yzp([(-4.8,-1.4),(-.55,-4.59),(.55,-4.59),(4.8,-1.4),(4.8,12),(-4.8,12)],x,x+.01).translate([0,0,zc(x)]) for x in(20.,49.5)]); ch=ch-V
-ch-=add([M.extrude(CS([[(x+a*np.cos(q),zs+a*1.15*np.sin(q)) for q in np.linspace(0,np.pi,16)]+[(x-a,ZB+14),(x+a,ZB+14)]]),40).rotate([90,0,0]).translate([0,20,0]) for x,a,zs in((33.,9.,160.),)])
-body=body+ch+box(18,48,-7,Y1,ZB,ZB+3)+box(18,21,-7,7,ZB,190)
+sec=lambda P,x0,x1:M.batch_hull([yzp(P,x,x+.01).translate([0,0,zc(x)]) for x in(x0,x1-.01)])
+ch=sec([(-5.7,-2.6),(-.5,-7.8),(.5,-7.8),(5.7,-2.6),(5.7,2.5),(-5.7,2.5)],18.9,49.4)                          # trough shell
+xs=xzp([(18.9,zc(18.9)-7),(49.4,zc(49.4)-7),(49.4,zc(49.4)-8),(46.4,zc(46.4)-14),(46.4,bz),(18.9,bz)],-.5,.5)
+xs-=xzp([(24,FL+4),(41.4,FL+4),(41.4,154),(32.7,167),(24,154)],-9,9)                                          # one tall opening in the spine
+ch+=xs+box(18.9,19.9,-5.7,5.7,bz,zc(19.4)-3)+box(45.4,46.4,-5.7,5.7,bz,zc(46.4)-8)
+ch+=xzp([(49.4,zc(49.4)-2),(49.4,zc(49.4)-8),(46.4,zc(46.4)-14),(45.4,zc(45.4)-14),(45.4,zc(45.4)-2)],-7,7)+box(45.4,46.4,-7,7,bz,zc(46.4)-13)      # the first arm's weight stops against this
+V=sec([(-4.8,-1.4),(-.55,-4.59),(.55,-4.59),(4.8,-1.4),(4.8,12),(-4.8,12)],20.,49.51); ch-=V
+body=body+ch+box(18.9,22,-9,9,bz,FL)
 body=body-sw-add(FP); body=add([q for q in body.decompose() if q.volume()>20])
 pins=[M.cylinder(12,1.,1.,24).rotate([-90,0,0]).translate([x,7,z]) for x,z in((XL,ZT),(XR,ZT-DZ))]
 def flat(m): b=m.bounding_box(); return m.translate([-b[0],-b[1],-b[2]])

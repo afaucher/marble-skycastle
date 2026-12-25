@@ -20,7 +20,9 @@ Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8
 1. Screw entry: `screw_v3.stl`, `shaft_v2.stl`, and `steeper_ramp.stl`, which drops into the printed body
 2. Road slopes: `road_slopes.stl`, lanes at 3, 5, 7 and 9 degrees with two groove shapes
 3. Tipping arms: `tip_stand.stl`, `tip_forks.stl`, `tip_arms.stl` (small supports for the arms only), with 8 mm steel balls and two 2 x 12 mm dowels
-4. Camshaft and steps, 5. lifting wheels, 6. motor and base gears, 7. pins, keys and bearing seats: to do
+4. Fits plate: `fits.stl`, bearing seats, shafts, dowels, keys and the screw's bearing ring at several gaps (more dots = looser)
+5. Camshaft and steps: `cam_frame.stl`, `cam_parts.stl` (`cam_rig.py`, physics in `sim/cam_sim.py`)
+6. Lifting wheels, 7. motor and base gears: in progress
 
 The machine runs on steel balls. To carry over to the castle: fork tongues that run to the top face (as in `tip_rig.py`), so the forks print flat.
 
@@ -28,3 +30,10 @@ The machine runs on steel balls. To carry over to the castle: fork tongues that 
 Bambu's CyberBrick CAD models, and files that contain them (`out/cad.json`, `out/mach.json`, `out/mach_full.json`, `out/env.pkl`, `pub/index.html`).
 The castle build needs these, so a fresh clone cannot rebuild it by itself. `out/mach_own.json` and `out/mach_full_own.json` hold the same data without Bambu's meshes.
 The paths in the scripts assume the folder is `/home/user/marble`.
+
+## Still a stand-in in the castle model
+The castle was first drawn as a moving picture, so some parts look right but would not work in plastic. Each needs its real version carried over from the test prints:
+- Gear teeth, the worm and the crown wheel: real ones are in `gears.py`, checked by `mesh_sim.py`.
+- How gears and cams grip their shafts: the castle has plain round shafts. The camshaft test uses two unequal flats.
+- Cams pushing the steps: the castle moves them by formula. The test's steps have a narrower foot, which leaves room for the hubs between the cams.
+- Motor load and friction: not modelled in the castle.
