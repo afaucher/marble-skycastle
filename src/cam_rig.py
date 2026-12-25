@@ -30,18 +30,20 @@ def frame():
         for s in(-1,1): f-=hul([(i*P+4.5+x,s*y,z) for y in(4,8) for x,z in((-1.6,18.5),(1.6,18.5),(-1.6,26),(1.6,26),(0,17))])      # small windows, to see the steps
     return f
 def dcs(g=0.): return CS.circle(2.5+g,64)^CS([[(-9,-1.6-g),(9,-1.6-g),(9,2.2+g),(-9,2.2+g)]])      # two unequal flats: a cam goes on one way only
+GRIP,EASY=.15,.20      # measured on the fits plate: .15 slides on with a friction fit, .20 is free
 def ax(q,x0,x1): return M.extrude(q,x1-x0).transform([[0,0,1,x0],[1,0,0,0],[0,1,0,0]])
+def bore_(x0,x1,a,b): return ax(dcs(EASY),x0,x1)-ax(CS.circle(9.,32)-dcs(GRIP),a,b)      # free along its length, gripping only from a to b
 def cam(i): 
-    p=np.radians(PH0+DPH*i); m=ax(CS.circle(RC,160).translate([float(E*np.cos(p)),float(E*np.sin(p))]),-2,2)+ax(CS.circle(BO,96),1.99,13.4 if i==N-1 else 6.95); m=m-ax(dcs(.12),-5,20)
+    p=np.radians(PH0+DPH*i); m=ax(CS.circle(RC,160).translate([float(E*np.cos(p)),float(E*np.sin(p))]),-2,2)+ax(CS.circle(BO,96),1.99,13.4 if i==N-1 else 6.95); m=m-bore_(-5,20,-2,2)
     a=p; q=[(float(E*np.cos(a)+(j-i/2)*2.*np.sin(a)+4.4*np.cos(a)),float(E*np.sin(a)-(j-i/2)*2.*np.cos(a)+4.4*np.sin(a))) for j in range(i+1)]
     return m-add([ax(CS.circle(.6,16).translate(list(c)),1.3,3) for c in q])
 def pitchgear(sk): return spur(20,1.,9.,B_,-.42,-22.) if sk else spur(20,1.,6.,B_)
 B_=.2
-def camgear(): g=pitchgear(1).translate([0,0,-4.5]).rotate([0,90,0]); return g.translate([GX,0,0])+ax(CS.circle(BO,96),-12.01,-2.05)-ax(dcs(.12),-30,5)
-def drvgear(): g=pitchgear(0).translate([0,0,-3]).rotate([0,90,0]); return g+ax(CS.circle(BO,96),2.99,T1+.4)-ax(dcs(.12),-9,50)      # own frame, axis = world x
-def crank(): a=ax(CS.hull(CS.circle(5.5,48)+CS.circle(3.6,48).translate([0,11.])),-13.,-9.)+ax(CS.circle(3.,48).translate([0,11.]),-21,-12.9); return a-ax(dcs(.08),-30,9)
-spacer=lambda:ax(CS.circle(4.5,48),-8.95,-3.05)-ax(dcs(.12),-30,9)
-collar=lambda x0:ax(CS.circle(6.2,6),x0,x0+4)-ax(dcs(.05),x0-5,x0+9)
+def camgear(): g=pitchgear(1).translate([0,0,-4.5]).rotate([0,90,0]); return g.translate([GX,0,0])+ax(CS.circle(BO,96),-12.01,-2.05)-bore_(-30,5,-12.01,-8.)
+def drvgear(): g=pitchgear(0).translate([0,0,-3]).rotate([0,90,0]); return g+ax(CS.circle(BO,96),2.99,T1+.4)-bore_(-9,50,-3,1)      # own frame, axis = world x
+def crank(): a=ax(CS.hull(CS.circle(5.5,48)+CS.circle(3.6,48).translate([0,11.])),-13.,-9.)+ax(CS.circle(3.,48).translate([0,11.]),-21,-12.9); return a-ax(dcs(GRIP),-30,9)
+spacer=lambda:ax(CS.circle(4.5,48),-8.95,-3.05)-ax(dcs(EASY),-30,9)
+collar=lambda x0:ax(CS.circle(6.2,6),x0,x0+4)-ax(dcs(GRIP),x0-5,x0+9)
 def shafts(): return ax(dcs(),-20.9,XX+4+.75+4.4),ax(dcs(),-13,T1+5.)
 drvpose=lambda m,q=0.:m.rotate([float(q),0,0]).rotate([0,A,0]).translate([GX,SK,0])
 if __name__=='__main__':

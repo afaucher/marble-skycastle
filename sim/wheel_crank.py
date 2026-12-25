@@ -86,7 +86,7 @@ def run(a):
             last=th
     [print('   ',e) for e in ev[:14]]
     s=np.degrees(np.array(seg)); S=list(st.values()); return '%-28s fed %d, on wheel 1 %d, handed over %d, out %d, dropped %d | crank %.2f turns, wheel 2 %.2f, lag %.2f..%.2f deg | handle push mean %.4f, 99%% %.4f, max %.4f N | lean %.2f %.2f deg | sinks in %.3f mm%s | sim %.1f s took %.0f s, tooth hull error %s'%(name,nxt,sum(x in(1,2,4) for x in S),sum(x in(2,4) for x in S),S.count(4),S.count(9),th/2/np.pi,-tc/2/np.pi,s.min(),s.max(),np.mean(np.abs(Fs)),np.percentile(np.abs(Fs),99),np.max(np.abs(Fs)),*lean,-dep,' JAMMED at %.1f s'%jam if jam else '',d.time,time.time()-t_,np.round(info,3).tolist())
-S_,P_=7.8e-3,1.24e-3; f=lambda n,mu=.3,sw=0.,tx=0,ty=0,rho=S_,hy=-19.,jr=2.65,T=34.:(n,rho,mu,.055,tx,ty,3.78,sw,jr,hy,5e6,T)
+S_,P_=7.8e-3,1.24e-3; f=lambda n,mu=.3,sw=0.,tx=0,ty=0,rho=S_,hy=-19.,jr=2.7,T=34.:(n,rho,mu,.055,tx,ty,3.78,sw,jr,hy,5e6,T)
 J=dict(level=f('steel, friction .3'),rough=f('steel, friction .5',.5),fat=f('steel, teeth .05 fat',.3,.05),fatr=f('steel, .05 fat, friction .5',.5,.05),tip=f('.5, fat, push at handle tip',.5,.05,hy=-26.),tight=f('.5, fat, holes .1 tighter',.5,.05,jr=2.55),up=f('steel, tilt +1/+1',.5,0.,1,1),down=f('steel, tilt -1/-1',.5,0.,-1,-1),pla=f('PLA balls, friction .3',.3,0.,0,0,P_))
 if __name__=='__main__':
     if sys.argv[1]=='try': print(run(J[sys.argv[2]][:-1]+(float(sys.argv[3]),)))

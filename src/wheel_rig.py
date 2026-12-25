@@ -2,7 +2,7 @@
 The frame prints on its back (y = BK), the cover on its front (y = CF). Gears sit outside, behind the frame, so nothing has to bridge."""
 import sys,json,struct; from style import *; from gears import spur; from fits import bore,dbar2; from envelope import load
 ycyl=lambda x,z,r,y0,y1,n=64:M.cylinder(y1-y0,r,r,n).rotate([-90,0,0]).translate([float(x),float(y0),float(z)])
-UX=-72.; C1,C2=44.,104.; BK,FF,CF=7.2,-5.6,-8.2; JR=2.65; B=.2; SLP=.14; YR=5.6
+UX=-72.; C1,C2=44.,104.; BK,FF,CF=7.2,-5.6,-8.2; JR=2.7; B=.2; SLP=.14; YR=5.6
 xz_=lambda P,y0,y1:xz(CS([P if sum(P[k][0]*P[(k+1)%len(P)][1]-P[(k+1)%len(P)][0]*P[k][1] for k in range(len(P)))>0 else P[::-1]]),y0,y1)
 def sec(cz,a0,a1,R=60.): return xz_([(UX,cz)]+[(UX+R*np.cos(t),cz+R*np.sin(t)) for t in np.radians(np.linspace(a0,a1,max(3,int((a1-a0)/8)+2)))],-40,40)
 def ring(cz,prof,a0,a1):      # (r,y) outline swept round a wheel axis, between two angles
@@ -68,23 +68,24 @@ def paddles(i):
         w=G[k]['W0']; P=np.unique(w[:,[0,2]].round(4),axis=0); o.append(M.hull_points(np.array([(x,y,z) for x,z in P for y in(-HW,HW)])))
     m=add(o); m=m-(ycyl(UX,(C1,C2)[i],60,-5,5,128)-ycyl(UX,(C1,C2)[i],(TIP1,TIP)[i],-6,6,160))
     return m if i==0 else turn(m,C2,-AHEAD)
+GRIP=.15      # measured on the fits plate: slides on with a friction fit
 def key(cz,g,y0,y1,ang): return bore(2.5,4.,g,y1-y0).rotate([-90,0,0]).rotate([0,-float(ang),0]).translate([UX,y0,cz])      # flats face along direction ang (0 = +x)
 def wheel(i):
     cz=(C1,C2)[i]; rim=ring_full(cz,[(22.6,-HW),(25.4,-HW),(25.4,HW),(22.6,HW)]); d=(90,-90)[i]
     sp=add([bar(pol(cz,4,d+a),pol(cz,23.2,d+a),2.4,-HW,.6) for a in range(0,360,72)])      # spokes and hub start on the bed (front face)
-    return rim+paddles(i)+sp+ycyl(UX,cz,5.5,-HW,3,64)-key(cz,.12,-9,9,d)-dot(cz,d,3.8+0.)
+    return rim+paddles(i)+sp+ycyl(UX,cz,5.5,-HW,3,64)-key(cz,GRIP,-9,9,d)-dot(cz,d,3.8+0.)
 def dot(cz,d,r): x,z=pol(cz,r+.3,d); return ycyl(x,z,.8,-9,-1.3,16)      # little dimple on the front face beside one flat
 def ring_full(cz,p): return M.revolve(CS([p[::-1]] if sum(p[k][0]*p[(k+1)%len(p)][1]-p[(k+1)%len(p)][0]*p[k][1] for k in range(len(p)))<0 else [p]),160).transform([[1,0,0,UX],[0,0,1,0],[0,-1,0,cz]])
 def gear(i):
     cz=(C1,C2)[i]; d=(90,-90)[i]; g=spur(60,1.,5.,B).rotate([-90,0,0]).rotate([0,3. if i==0 else 0.,0])      # profile has a gap on its +y = down after turning
     g=g.translate([UX,GY,cz]) ; web=ycyl(UX,cz,27.2,0,30,96)-ycyl(UX,cz,5.6,0,30,64)-add([bar(pol(cz,4,d+a),pol(cz,28,d+a),3.,GY,GY+2.6) for a in range(0,360,72)])
-    return g-web-key(cz,.12,0,30,d)-ycyl(*pol(cz,28.,d),.7,GY+4.2,20,16)
+    return g-web-key(cz,GRIP,0,30,d)-ycyl(*pol(cz,28.,d),.7,GY+4.2,20,16)
 def shaft(i):
     cz=(C1,C2)[i]; d=(90,-90)[i]; s=dbar2(2.5,4.,28.9); s=s+(box(-5,5,-2,2,0,2.6)); s=s.rotate([90,0,0])      # along -y from its head
     return s.rotate([0,-float(d),0]).translate([UX,16.3,cz])
-def collar(): return ycyl(UX,C2,5.,-13.4,-8.6,64)-key(C2,.05,-20,0,-90)
+def collar(): return ycyl(UX,C2,5.,-13.4,-8.6,64)-key(C2,GRIP,-20,0,-90)
 def crank():
-    return ycyl(UX,C1,5.5,-14.8,-9.,64)+bar((UX,C1),(UX,C1+22),7,-12.,-9.)+ycyl(UX,C1+22,3.5,-12.,-9.,40)+ycyl(UX,C1+22,3.,-26,-9.,40)-key(C1,.05,-20,0,90)
+    return ycyl(UX,C1,5.5,-14.8,-9.,64)+bar((UX,C1),(UX,C1+22),7,-12.,-9.)+ycyl(UX,C1+22,3.5,-12.,-9.,40)+ycyl(UX,C1+22,3.,-26,-9.,40)-key(C1,GRIP,-20,0,90)
 def foot(x): return box(x-2,x+2,-32,30,0,3.9)+box(x-2,x+2,CF-4,BK+4,0,8.6)-box(x-3,x+3,4.4-.15,BK+.15,3.9,20)-box(x-3,x+3,CF-.15,FF+.15,3.9,20)
 FX=(-98.,-46.)
 def flat(m): b=m.bounding_box(); return m.translate([-b[0],-b[1],-b[2]])

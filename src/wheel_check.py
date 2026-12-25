@@ -11,7 +11,7 @@ def job(a):
     if k=='sag':      # shafts pushed .2 mm to one side of their holes and leaning as far as the holes allow
         q,s=v; r=JR-2.5+.0; dx,dz=r*np.cos(q),r*np.sin(q); m1=[pose(0,s,dx,dz),pose(0,s,0,0,0,(TL*np.cos(q),TL*np.sin(q)))]; m2=[pose(1,-s,dx,dz),pose(1,-s,0,0,0,(TL*np.cos(q),TL*np.sin(q)))]
         return k,v,max((m^S).volume() for m in m1),max((m^S).volume() for m in m2),max((D_^E_).volume() for D_,E_ in((turn(D['w1'],C1,s),turn(D['w2'],C2,-s)),)),0,0
-TL=1.65      # most lean seen in sim/wheel_crank.py
+TL=2.15      # most lean seen in sim/wheel_crank.py
 if __name__=='__main__':
     print('checked lean of the shafts %.2f deg'%TL)
     J=[('free',float(v)) for v in np.arange(0,40,1.)]+[('sag',(float(q),float(s))) for q in np.arange(8)*np.pi/4 for s in(0,10,20,30)]
