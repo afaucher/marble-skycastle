@@ -19,7 +19,10 @@ Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8
 ## Test prints
 1. Screw entry: `screw_v3.stl`, `shaft_v2.stl`, and `steeper_ramp.stl`, which drops into the printed body
 2. Road slopes: `road_slopes.stl`, lanes at 3, 5, 7 and 9 degrees with two groove shapes
-3. Camshaft and steps, 4. tipping arm, 5. lifting wheels, 6. motor and base gears, 7. pins, keys and bearing seats: to do
+3. Tipping arms: `tip_stand.stl`, `tip_forks.stl`, `tip_arms.stl` (small supports for the arms only), with 8 mm steel balls and two 2 x 12 mm dowels
+4. Camshaft and steps, 5. lifting wheels, 6. motor and base gears, 7. pins, keys and bearing seats: to do
+
+The machine runs on steel balls. To carry over to the castle: fork tongues that run to the top face (as in `tip_rig.py`), so the forks print flat.
 
 ## Not in this repository
 Bambu's CyberBrick CAD models, and files that contain them (`out/cad.json`, `out/mach.json`, `out/mach_full.json`, `out/env.pkl`, `pub/index.html`).
