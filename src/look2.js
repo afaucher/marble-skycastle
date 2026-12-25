@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');const ks=process.argv.slice(2);(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+await Promise.all(ks.map(async k=>{const p=await b.newPage({viewport:{width:1000,height:860}});p.on('pageerror',e=>console.log('ERR',e.message));
+let s=fs.readFileSync('../pub/index.html','utf8').replace('const fit=()=>','const fit=()=>').replace("look(0,1);const ro","look(F.findIndex(f=>f[0]=='"+k+"'),1);const ro").replace("if(!goal&&cur==0)look(0,1)","").replace("let run=","let run=false&&");fs.writeFileSync('../view/t_'+k+'.html',s);
+await p.route('**/cdn.jsdelivr.net/npm/three@0.128.0/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('../view/package/'+r.request().url().split('three@0.128.0/')[1])}));
+await p.goto('file:///home/user/marble/view/t_'+k+'.html');await p.waitForTimeout(5000);await p.screenshot({path:`../view/n_${k}.png`,timeout:60000})}));await b.close()})()

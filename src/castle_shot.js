@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{fs.writeFileSync('../style/layout.html',fs.readFileSync('castle_page.html','utf8').replace('__DATA__',()=>fs.readFileSync('../style/layout.json','utf8')));
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),W=+process.argv[2],p=await b.newPage({viewport:{width:W,height:1000}});p.on('pageerror',e=>console.log('ERR',e.message));const T='../view/package/';
+await p.route('**/*',r=>{const u=r.request().url();if(u.endsWith('three.min.js'))return r.fulfill({path:T+'build/three.min.js'});if(u.endsWith('OrbitControls.js'))return r.fulfill({path:T+'examples/js/controls/OrbitControls.js'});if(u.startsWith('file:'))return r.continue();r.abort()});
+await p.goto('file:///home/user/marble/style/layout.html');await p.waitForSelector('canvas');
+for(const a of process.argv.slice(3)){const[v,s]=a.split(',').map(Number);await p.evaluate(([v,s])=>{T.view(v);T.show(s)},[v,s]);await p.waitForTimeout(900);await p.screenshot({path:`../style/L${W}_${v}${s}.png`,fullPage:W<600})}await b.close()})()

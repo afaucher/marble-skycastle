@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky castle style study</title>
+<meta name="claude:search" content="An orbitable 3D style study for a desktop marble machine: a pale stone castle on tall sandstone pillars, with high pointed-arch bridges that carry steel balls between peaks. Buttons zoom to the brick walls, arch edging, bridge, screw cleft and cliffs, with real millimetre sizes for 3D printing.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#b9d3d6,#14262c);--ink:light-dark(#1d2a2c,#f0ebdf);--rock:light-dark(#e6d9c3,#2a2622);--soft:light-dark(#46555a,#bcc3bd);--b:light-dark(#fffaf0,#23383f);--on:light-dark(#24505c,#e8c79a);--onink:light-dark(#fff,#1d1a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}body{background:var(--sky);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Grenze,Georgia,serif;font-weight:600;line-height:1.05;margin:0}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:30px;margin-bottom:14px}
+header{padding:16px max(4vw,16px) 0}header p{margin:4px 0 0;max-width:62ch;color:var(--soft)}
+#v{position:relative;height:min(68vh,760px);min-height:380px}canvas{display:block;touch-action:pan-y}#load{position:absolute;inset:0;display:grid;place-items:center}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:0 max(4vw,16px)}button{min-height:44px;padding:0 15px;border:0;border-radius:4px;background:var(--b);color:var(--ink);font:500 16px "Alegreya Sans",system-ui,sans-serif;cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--onink)}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#d{padding:12px max(4vw,16px) 26px;margin:0;max-width:86ch;min-height:6.4em}
+.band{background:var(--rock);padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1180px;margin:auto}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px 56px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent);vertical-align:top}th{font-weight:700}td:last-child{white-space:nowrap}
+a{color:inherit}
+</style></head><body>
+<header><h1>Castle on impossible peaks</h1><p>Marble runs become the high bridges. Everything is modelled at the machine's real size, next to 8&nbsp;mm balls.</p></header>
+<div id="v"><div id="load">Building the castle…</div></div>
+<nav id="n"></nav><p id="d" aria-live="polite"></p>
+<section class="band"><div class="in two">
+<div><h2>How small the detail goes</h2><table><tbody id="t"></tbody></table></div>
+<div><h2>Where each mechanism lives</h2><table><tbody id="u"></tbody></table></div>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script type="application/json" id="data">__DATA__</script>
+<script>{
+const $=i=>document.getElementById(i);
+const row=a=>`<tr><th>${a[0]}</th><td>${a[1]}</td></tr>`;
+$('t').innerHTML=[['Stone courses at the foot of a wall','2.6 mm high'],['Courses near the top','1.6–2.0 mm high'],['Joints between stones','0.5 wide, 0.4 deep'],['Arch ring','2.4 mm deep, 0.6 proud'],['Arch stones','about 3 mm each'],['Hood moulding over the arch','0.8 mm wide, 1.1 proud'],['Bridge deck','14.4 mm wide outside'],['Ball channel','10.4 mm wide'],['Parapet','4.4 mm, plus 2.6 mm teeth'],['Thinnest printed line','about 0.4 mm']].map(row).join('');
+$('u').innerHTML=[['Central screw','Climbs in a cleft in the main cliff, then inside an open arcaded keep'],['Marble runs','Arched bridges between peaks; long curves become viaducts'],['Lifting wheels','Water wheels in a slot down the left peaks'],['Diagonal piston lift','A grand stair cut up the front of the cliff'],['Tipping arms','Drawbridges on the right-hand peaks'],['Motor, shaft and gears','Inside the rock base, seen through low arches'],['Support posts','Needle rocks and bridge piers replace them']].map(a=>`<tr><th>${a[0]}</th><td style="white-space:normal">${a[1]}</td></tr>`).join('');
+const V=[
+['Whole scene',[90,-520,205],[2,0,104],'The keep crowns a split cliff and bridges reach out to smaller castles on their own peaks. Towers bulge out over the cliff edge on cones, so the castle looks too big for its rock. Orange still means moving machinery.'],
+['Brick laying',[-52,-78,143],[-15,-14,133],'Stones are laid in staggered rows, so no joint lines up with the one above. Rows get shorter towards the top, which makes a tower look taller than it is. Joints are grooves 0.5 mm wide and 0.4 mm deep.'],
+['Arch edging',[14,-150,52],[0,-50,37],'Yes, the arches have edgework: a ring of wedge-shaped stones standing 0.6 mm proud, a thin raised moulding around that, a keystone at the point and a small ledge where the curve starts. The point meets at 45°, so arches print without supports.'],
+['Bridge and ball',[66,-58,172],[52,1,141],'The ball rolls on two hidden rails between low walls. The walls are level with its middle, so the top half stays visible, and the teeth rise 2.6 mm more. The deck slopes while the stone rows stay level, as on a real viaduct.'],
+['Screw in the cleft',[14,-190,96],[0,0,82],'The central lift stays in full view: up a split in the cliff, behind the viaduct, then through the tall open arches of the keep. The two guide rods and outer track supports are not drawn here.'],
+['Castle and cliff',[-72,-104,118],[-14,-10,112],'Round towers sit in the corners between wall and rock and hang over the edge on tapered cones. Bridges enter through gate arches that repeat the bridge arch.'],
+['Cliffs',[-190,-190,70],[-92,-4,60],'Modelled on sandstone pillars: flat faces, deep vertical cracks and thin level beds. Trees sit on the ledges and hide joins between printed parts.']];
+const box=$('v'),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;box.append(r.domElement);
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(30,1,2,3000);c.up.set(0,0,1);
+s.add(new THREE.HemisphereLight('#e4f1f5','#8d7660',.62));const l=new THREE.DirectionalLight('#fff0d8',.95);l.position.set(-190,-260,330);l.target.position.set(0,0,80);l.castShadow=true;l.shadow.mapSize.set(4096,4096);Object.assign(l.shadow.camera,{left:-190,right:190,top:190,bottom:-190,near:50,far:800});l.shadow.camera.updateProjectionMatrix();l.shadow.bias=-.0006;l.shadow.normalBias=.25;s.add(l,l.target);
+const by=(b,T)=>new T(Uint8Array.from(atob(b),q=>q.charCodeAt(0)).buffer);
+for(const p of JSON.parse($('data').textContent)){let g=new THREE.BufferGeometry(),q=by(p.v,Int16Array),a=new Float32Array(q.length);for(let i=0;i<q.length;i++)a[i]=q[i]/100;g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setIndex(new THREE.BufferAttribute(by(p.f,Uint32Array),1));if(p.metal)g.computeVertexNormals();
+const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(p.c).convertSRGBToLinear(),roughness:p.metal?.25:.9,metalness:p.metal?.35:0,flatShading:!p.metal}));m.castShadow=m.receiveShadow=true;s.add(m)}
+$('load').remove();const o=new THREE.OrbitControls(c,r.domElement);o.enableZoom=true;o.minDistance=30;o.maxDistance=900;
+const draw=()=>r.render(s,c);o.addEventListener('change',draw);
+let cur=0;const go=i=>{cur=i;const[n,p,t,d]=V[i],k=i?1:Math.max(1,1.25/c.aspect);o.target.set(...t);c.position.set(...p).sub(o.target).multiplyScalar(k).add(o.target);o.update();draw();$('d').textContent=d;[...$('n').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==i))};window.go=go;
+$('n').innerHTML=V.map((v,i)=>`<button id="b${i}">${v[0]}</button>`).join('');V.forEach((v,i)=>$('b'+i).addEventListener('click',()=>go(i)));
+let first=1;const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h);c.aspect=w/h;c.updateProjectionMatrix();if(first){first=0;go(0)}else draw()};const ro=new ResizeObserver(size);ro.observe(box);size();
+}</script></body></html>

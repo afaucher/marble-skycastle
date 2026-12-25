@@ -1,0 +1,2 @@
+timeout 90 ~/venv/bin/python castle4.py > /tmp/c4.txt 2>&1; grep -E "rror|line|castle pieces|carried|cut from (vi|sp|hi|re|st|ter)|ball paths|where|   piece" /tmp/c4.txt | cut -c1-240; ~/venv/bin/python build_real.py
+(timeout 80 ~/venv/bin/python clash_stone.py > /tmp/cs.txt 2>&1 & timeout 70 ~/venv/bin/python onebody.py > /tmp/ob.txt 2>&1 & timeout 60 ~/venv/bin/python groove.py >/tmp/gr.txt 2>&1 & wait); sed -n 1,${1:-6}p /tmp/cs.txt; cat /tmp/ob.txt /tmp/gr.txt

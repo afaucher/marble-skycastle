@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marble machine concept</title>
+<meta name="claude:search" content="An orbitable 3D concept of a desktop marble works machine driven by one motor. Orange gears in the base power a central screw, three lifting wheels and a diagonal camshaft across the front; tipping arms lower the balls on the right. Tap a mechanism to look closely or isolate the gear train. A kinetic sculpture or rolling ball machine.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e8e4,#1c1d1f);--ink:light-dark(#17181a,#f3f2ee);--soft:light-dark(#55565a,#b4b4b0);--p:light-dark(#ffffff,#2f3034)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 0}h1{font-size:24px;line-height:1.05;margin:0;font-weight:600}header p{margin:4px 0 0;color:var(--soft);font-size:14px;max-width:95ch}
+#v{flex:1;position:relative;min-height:0}canvas{display:block;touch-action:none}
+footer{padding:0 16px 12px}#d{min-height:4.4em;margin:0 0 8px;max-width:80ch;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:8px}button{min-height:44px;padding:0 13px;border:0;border-radius:6px;background:var(--p);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:8px}
+button i{width:12px;height:12px;border-radius:50%}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible{outline:3px solid #ff4d1a;outline-offset:2px}
+</style></head><body>
+<header><h1>Marble machine concept</h1><p>Orange is power. Drag to orbit, scroll or pinch to zoom. The diagonal lift and tipping arms replay simulated balls; everything else moves on a script.</p></header>
+<div id="v"></div><footer><p id="d" aria-live="polite"></p><nav id="n"></nav></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const M=/*DATA*/null,$=i=>document.getElementById(i),V=(x,y,z)=>new THREE.Vector3(x,z,-y),PI=Math.PI,TAU=2*PI;
+const F=[['all','Whole machine',0,'One motor in the base drives everything. Steel balls climb the wheels and tumble down the tipping arms. Blue balls ride the screw, run a figure eight, climb the diagonal, then coil down to the screw again.',[70,-560,190],[0,0,78]],
+['power','Power train','#ff4d1a','The CyberBrick motor and its gearbox turn one 60 rpm shaft along the base. From it: 3 to 1 up to the screw, a worm to the wheels, and angled helical gears to the diagonal camshaft.',[-150,-470,190],[0,-10,48]],
+['wave','Diagonal lift','#f3efe6','One camshaft, 22 pistons, rising 22 degrees across the front. Each slanted piston lifts a ball and hands it to the next.',[-20,-300,150],[5,-57,62]],
+['tip','Tipping arms','#f2b705','No motor. Each ball tips an arm, rolls off and drops to the next. The counterweights are two of the same steel balls.',[130,-250,140],[82,0,106]],
+['up','Lift wheels','#12908e','The wheels are geared to each other, so they stay in step and pass balls along an S.',[-190,-250,150],[-72,0,100]],
+['screw','Central screw','#12908e','The central elevator, lifted out of the base by its own gear and held by a bearing at the top.',[40,-250,150],[0,0,88]]];
+const S=new THREE.Scene,cam=new THREE.PerspectiveCamera(30,1,5,4000),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;$('v').append(R.domElement);
+const O=new THREE.OrbitControls(cam,R.domElement);O.enableDamping=true;O.maxDistance=1500;
+S.add(new THREE.HemisphereLight(0xffffff,0x8d8880,.62));const sun=new THREE.DirectionalLight(0xffffff,.62);sun.position.set(-160,380,260);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-200,right:200,top:210,bottom:-200,near:50,far:900});sun.shadow.bias=-.002;sun.shadow.normalBias=.4;S.add(sun);
+const mk=(c,m=.05,r=.5,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,...o});
+const m={power:mk(0xf03c0c),motor:mk(0xc9ccd0,.6,.3),frame:mk(0xb9b2a4,0,.8),guide:mk(0xb9b2a4,0,.8),steel:mk(0x9ea3aa,.4,.35),deck:mk(0xffffff,0,.2,{transparent:true,opacity:.16,depthWrite:false}),A:mk(0x9ea3aa,.4,.35),B:mk(0x5f86c4,.15,.4),hub:mk(0xb9b2a4,0,.8),bearing:mk(0xdfe3e8,.75,.25),case:mk(0x3a3d42,0,.7),elec:mk(0x2f7d4f,.1,.6),teal:mk(0x0d8583),piston:mk(0xf1ece0),arm:mk(0xefb000),ba:mk(0xd9dde2,.7,.2),bb:mk(0x2050c0,.3,.25)};
+const dim=['frame','hub','guide','steel','A','B','teal','piston','arm','ba','bb'];
+const add=(g,k,p=S)=>{const o=new THREE.Mesh(g,m[k]);o.castShadow=k!='deck';o.receiveShadow=true;p.add(o);return o};
+const rod=(a,b,r,k,p=S)=>{const d=b.clone().sub(a),o=add(new THREE.CylinderGeometry(r,r,d.length(),r>2?28:12),k,p);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return o};
+class PL extends THREE.Curve{constructor(p){super();this.q=p}getPoint(t){const n=this.q.length-1,f=Math.min(t*n,n-1e-6),i=Math.floor(f);return this.q[i].clone().lerp(this.q[i+1],f-i)}}
+for(const r of M.R){const p=r.p.map(a=>V(...a));add(new THREE.TubeGeometry(new PL(p),(p.length-1),r.r,6),r.c)}
+for(const p of M.posts){const h=p.p[2]+5;rod(V(p.p[0],p.p[1],0),V(p.p[0],p.p[1],h),1.8,'frame');for(const a of p.arms){const z=a[2]-5.6,d=Math.hypot(a[0]-p.p[0],a[1]-p.p[1]);if(d>1)rod(V(p.p[0],p.p[1],z),V(a[0]+(p.p[0]-a[0])*.0,a[1],z),1.1,'frame')}}
+// gears: local axis is +Z of the group's child, group spun by role
+const spin={},G=(n)=>spin[n]||(spin[n]=[]);
+function spur(N,w,web,tw=0){const s=new THREE.Shape,r=N/2,a=TAU/N;for(let i=0;i<N;i++)for(const[t,q]of[[-.27,-1.2],[-.13,.95],[.13,.95],[.27,-1.2]]){const u=(i+t)*a,x=(r+q)*Math.cos(u),y=(r+q)*Math.sin(u);i||t>-.27?s.lineTo(x,y):s.moveTo(x,y)}s.closePath();
+ if(N>28)for(let i=0;i<6;i++){const u=TAU*(i+.5)/6,h=new THREE.Path;h.absarc(Math.cos(u)*r*.56,Math.sin(u)*r*.56,r*.2,0,TAU,true);s.holes.push(h)}
+ const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false,curveSegments:14,steps:tw?5:1});g.translate(0,0,-w/2);if(tw){const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=tw*p.getZ(i),x=p.getX(i),y=p.getY(i);p.setXY(i,x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a))}g.computeVertexNormals()}return g}
+// orientation: rotate so gear angle runs y->z (axis x), z->x (axis y), x->y (axis z)
+const sI=Math.sin(M.wave.inc),cI=Math.cos(M.wave.inc),basis=ax=>{const e=ax=='c'?[V(0,1,0),V(-sI,0,cI),V(cI,0,sI)]:ax=='x'?[V(0,1,0),V(0,0,1),V(1,0,0)]:ax=='y'?[V(0,0,1),V(1,0,0),V(0,1,0)]:[V(1,0,0),V(0,1,0),V(0,0,1)];return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...e))};
+const hold=(c,ax)=>{const g=new THREE.Group,i=new THREE.Group;g.position.copy(V(...c));g.quaternion.copy(basis(ax));g.add(i);S.add(g);return i};
+for(const s of M.S){
+ if(s.role=='deck'){const h=new THREE.Shape([[s.c[0]-s.s[0]/2,s.c[1]-s.s[1]/2],[s.c[0]+s.s[0]/2,s.c[1]-s.s[1]/2],[s.c[0]+s.s[0]/2,s.c[1]+s.s[1]/2],[s.c[0]-s.s[0]/2,s.c[1]+s.s[1]/2]].map(a=>new THREE.Vector2(...a)));for(const e of M.holes)h.holes.push(new THREE.Path(e.map(q=>new THREE.Vector2(...q))));const g=new THREE.ExtrudeGeometry(h,{depth:3,bevelEnabled:false});g.translate(0,0,-3);const o=add(g,'deck');o.rotation.x=-PI/2}
+ else if(s.t=='box'){const o=add(new THREE.BoxGeometry(s.s[0],s.s[2],s.s[1]),s.role);o.position.copy(V(...s.c));o.rotation.z=-s.ry}
+ else if(s.t=='cyl')rod(V(...s.a),V(...s.b),s.r,s.role);
+ else if(s.t=='gear'){const i=hold(s.c,s.ax);if(s.kind=='crown'){add(new THREE.CylinderGeometry(s.N/2+2,s.N/2+2,3,60),'power',i).rotation.x=PI/2;i.children[0].position.z=1.6;for(let k=0;k<s.N;k++){const b=add(new THREE.BoxGeometry(5,1.35,2.2),'power',i),u=TAU*k/s.N;b.position.set(Math.cos(u)*(s.N/2-.6),Math.sin(u)*(s.N/2-.6),-.9);b.rotation.z=u}}else{{const o=add(spur(s.N,s.w,0,s.kind=='helix'?Math.tan(11*PI/180)/(s.N/2):0),'power',i);o.scale.set(s.m,s.m,1)}add(new THREE.CylinderGeometry(Math.min(4.5,s.N*s.m/3.4),Math.min(4.5,s.N*s.m/3.4),s.w+1,24),'power',i).rotation.x=PI/2}G(s.name).push(i)}
+ else if(s.t=='worm'){const i=hold(s.c,'x');add(new THREE.CylinderGeometry(4.6,4.6,s.L,28),'power',i).rotation.x=PI/2;for(let q=0;q<2;q++){const p=[];for(let k=0;k<=90;k++){const u=TAU*k/28+q*PI;p.push(new THREE.Vector3(5.6*Math.cos(u),5.6*Math.sin(u),-s.L/2+s.L*k/90))}add(new THREE.TubeGeometry(new PL(p),180,1.05,6),'power',i)}G('w').push(i)}
+ else if(s.t=='brg'){const i=hold(s.c,s.ax);for(const[a,b]of[[4.5,6.2],[9.6,12]]){const h=new THREE.Shape;h.absarc(0,0,b,0,TAU);const q=new THREE.Path;q.absarc(0,0,a,0,TAU,true);h.holes.push(q);const g=new THREE.ExtrudeGeometry(h,{depth:7,bevelEnabled:false,curveSegments:28});g.translate(0,0,-3.5);add(g,'bearing',i)}for(let k=0;k<8;k++)add(new THREE.SphereGeometry(1.9,12,8),'bearing',i).position.set(7.9*Math.cos(TAU*k/8),7.9*Math.sin(TAU*k/8),0)}}
+// real Bambu CAD
+const b64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+for(const c of M.cad){const v=b64(c.v,Int16Array),p=new Float32Array(v.length);for(let i=0;i<v.length;i+=3){p[i]=v[i]/200;p[i+1]=v[i+2]/200;p[i+2]=-v[i+1]/200}const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(b64(c.f,Uint16Array),1));const h=g.toNonIndexed();h.computeVertexNormals();add(h,c.m).name=c.n}
+// lift wheels (balls) share axles with gears
+const stars=M.UC.map((z,k)=>{const i=hold([M.UX,0,z],'y'),dir=k==1?1:-1,tip=k?29.05:31.5,rk=k?0:Math.tan(12*PI/180)*(tip-25.4)/M.UR,ring=(r0,r1,d,y)=>{const h=new THREE.Shape;h.absarc(0,0,r1,0,TAU);const q=new THREE.Path;q.absarc(0,0,r0,0,TAU,true);h.holes.push(q);const g=new THREE.ExtrudeGeometry(h,{depth:d,bevelEnabled:false,curveSegments:48});g.translate(0,0,y);add(g,'teal',i)};
+ ring(21.5,25,6,-3);ring(21.5,26.06,.8,2.2);ring(21.5,26.06,.8,-3);ring(2.5,6,6,-3);for(let q=0;q<6;q++){const b=add(new THREE.BoxGeometry(17,3,3),'teal',i),a=TAU*q/6;b.position.set(13.5*Math.cos(a),13.5*Math.sin(a),0);b.rotation.z=a}
+ for(let q=0;q<9;q++){const a=TAU*q/9,A=[24.6*Math.cos(a),24.6*Math.sin(a)],u=a+dir*rk,B=[tip*Math.cos(u),tip*Math.sin(u)],L=Math.hypot(B[0]-A[0],B[1]-A[1]),b=add(new THREE.BoxGeometry(L+.7,1.4,3.2),'teal',i);b.position.set((A[0]+B[0])/2,(A[1]+B[1])/2,0);b.rotation.z=Math.atan2(B[1]-A[1],B[0]-A[0])}return i});
+// screw
+const sc=hold([0,0,0],'z'),q=M.scr,h=q.zt-q.zb;{const c=add(new THREE.CylinderGeometry(8.6,8.6,h+8,40),'teal',sc);c.rotation.x=PI/2;c.position.z=(q.zt+q.zb)/2;const f=add(new THREE.CylinderGeometry(13,13,3,48),'teal',sc);f.rotation.x=PI/2;f.position.z=q.zb-.5;
+const n=Math.round(h/q.p*40),p=[],ix=[];for(let i=0;i<=n;i++){const a=TAU*i/40,z=q.zb+h*i/n;for(const[r,d]of[[8,1],[13,1],[13,-1],[8,-1.6]])p.push(r*Math.cos(a),r*Math.sin(a),z+d);if(i<n)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4;ix.push(a,b,a+4,b,b+4,a+4)}}const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();m.teal.side=THREE.DoubleSide;add(g,'teal',sc)}
+// diagonal lift: frame W has local X along the shaft, Y up-normal, Z = -worldY
+const w=M.wave,W=new THREE.Group;W.position.copy(V(w.x[0],w.y,w.x[1]));W.rotation.z=w.inc;S.add(W);const cg=new THREE.Group;W.add(cg);const ph=w.ph*PI/180;
+const P=[...Array(w.n)].map((_,i)=>{const a=ph*i,c=add(new THREE.CylinderGeometry(w.rc,w.rc,4,36),'power',cg);c.rotation.z=PI/2;c.position.set(i*w.W,w.A*Math.cos(a),w.A*Math.sin(a));
+ const hw=(w.W-.5)/2,t=hw*Math.tan(w.sl*PI/180),s=new THREE.Shape([[-hw,-w.H],[hw,-w.H],[hw,-t],[-hw,t]].map(a=>new THREE.Vector2(...a))),g=new THREE.ExtrudeGeometry(s,{depth:8,bevelEnabled:false});g.translate(0,0,-4);const o=add(g,'piston',W);o.position.x=i*w.W;return o});
+// tipping arms
+const ar=M.arm,arms=[...Array(ar.n)].map((_,i)=>{const s=i%2?-1:1,g=new THREE.Group;g.position.copy(V(s>0?ar.XL:ar.XR,0,ar.ZT-i*ar.DZ));S.add(g);const v=(x,y,z)=>V(s*x,y,z);
+ for(const q of[-1,1]){rod(v(-9,q*3,-4),v(ar.L,q*3,-4),1,'arm',g);rod(v(-9,q*5.4,1),v(ar.L-3,q*5.4,1),.8,'arm',g);for(const x of[-9,3,14,ar.L-3]){rod(v(x,q*3,-4.6),v(x,q*6,-2),.8,'arm',g);rod(v(x,q*6,-2),v(x,q*5.7,1),.8,'arm',g)}const b=add(new THREE.SphereGeometry(4,20,14),'ba',g);b.position.copy(v(-6.5,q*4.4,-10));rod(v(-6.5,q*3,-4),v(-6.5,q*4.4,-7),1.6,'arm',g)}
+ for(const x of[-9,3,14])rod(v(x,-3,-5.2),v(x,3,-5.2),.8,'arm',g);if(i){for(const z of[1,5])rod(v(-9,-5.4,z),v(-9,5.4,z),1,'arm',g);for(const q of[-5.4,5.4])rod(v(-9,q,1),v(-9,q,5),1,'arm',g)}rod(v(0,10,0),v(0,16,0),2.6,'arm',g);rod(v(0,13,0),v(0,13,-6),1.2,'arm',g);rod(v(0,13,-6),v(3,3,-5),1.1,'arm',g);return[g,s]});
+const sets=[[M.A,M.per,'ba'],[M.B,M.TB,'bb']].map(([p,T,k])=>({p,T,b:[...Array(Math.round(p.dur/T))].map(()=>add(new THREE.SphereGeometry(4,24,16),k))}));
+const look2=(p,t)=>{let l=0,r=p.length-1;while(r-l>1){const c=(l+r)>>1;p[c][0]<=t?l=c:r=c}const a=p[l],b=p[r],f=b[0]>a[0]?Math.min(1,(t-a[0])/(b[0]-a[0])):0;return a.map((x,i)=>x+(b[i]-x)*f)};
+const mod=(a,b)=>((a%b)+b)%b,set=(n,a)=>(spin[n]||[]).forEach(g=>g.rotation.z=a);
+const mesh=(p1,N1,N2,b)=>b+PI+PI/N2-(p1-b)*N1/N2,cc=n=>M.S.find(s=>s.name==n).c,bx=(a,b)=>Math.atan2(cc(b)[2]-cc(a)[2],cc(b)[1]-cc(a)[1]),by=(a,b)=>Math.atan2(cc(b)[0]-cc(a)[0],cc(b)[2]-cc(a)[2]);
+const tt=M.A.st[4],tw=M.B.st[2];
+function pose(t){for(const s of sets)s.b.forEach((b,i)=>{const a=look2(s.p.p,(t+i*s.T)%s.p.dur);b.position.copy(V(a[1],a[2],a[3]))});
+ const L=TAU*t;set('mg',L);set('sp',L);set('w',L);set('c0',L);set('mp',mesh(L,42,12,bx('mg','mp')));
+ let a=L;for(let i=0;i<3;i++){a=mesh(a,20,20,bx('c'+i,'c'+(i+1)));set('c'+(i+1),a)}
+ set('sc',-L/3+PI/36);const wg=L/9;set('wg',wg);set('ud',wg);let u=mesh(wg,34,60,by('ud','u1'));set('u1',u);u=mesh(u,60,60,by('u1','u2'));set('u2',u);u=mesh(u,60,60,by('u2','u3'));set('u3',u);
+ const dg=PI/180,w9=40*dg*t/M.per;stars[0].rotation.z=102.2*dg-w9;stars[1].rotation.z=168.6*dg+w9-40*dg*2.4;stars[2].rotation.z=191.4*dg-w9+40*dg*6.9;
+ sc.rotation.z=-PI/2-TAU*(q.sf-4.7-q.zb)/q.p-TAU*t/M.TB;
+ const c=M.q0+TAU*(t-tw);cg.rotation.x=-c;P.forEach((p,i)=>p.position.y=w.rc+w.H+w.A*Math.cos(c-ph*i));
+ const g=look2(M.ang,mod(t-tt,M.per));arms.forEach(([o,s],i)=>o.rotation.z=-s*g[i+1])}
+let goal=null,cur=0;const fit=()=>Math.max(1,1.15/cam.aspect);
+function look(i,now){cur=i;const f=F[i],T=V(...f[5]),p=V(...f[4]).sub(T).multiplyScalar(fit()).add(T);$('d').textContent=f[3];[...$('n').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));const x=f[0]=='power';for(const k of dim){m[k].transparent=x;m[k].opacity=x?.1:1;m[k].depthWrite=!x;m[k].needsUpdate=true}S.traverse(o=>{if(o.isMesh&&dim.some(k=>m[k]==o.material))o.castShadow=!x});if(now){cam.position.copy(p);O.target.copy(T);O.update()}else goal=[p,T]}
+F.forEach((f,i)=>{const b=document.createElement('button');b.id='b-'+f[0];if(f[2]){const s=document.createElement('i');s.style.background=f[2];b.append(s)}b.append(f[1]);b.onclick=()=>look(i);$('n').append(b)});
+let run=!matchMedia('(prefers-reduced-motion:reduce)').matches;const pb=document.createElement('button');pb.id='play';pb.textContent=run?'Pause':'Play';pb.onclick=()=>{run=!run;pb.textContent=run?'Pause':'Play'};$('n').append(pb);
+O.addEventListener('start',()=>goal=null);let t=3.3,l=0;
+const size=()=>{const e=$('v');R.setSize(e.clientWidth,e.clientHeight);cam.aspect=e.clientWidth/e.clientHeight;cam.updateProjectionMatrix()};size();look(0,1);const ro=new ResizeObserver(()=>{size();if(!goal&&cur==0)look(0,1)});ro.observe($('v'));
+function tick(n){const dt=Math.min(.05,(n-l)/1000);l=n;if(run)t+=dt;pose(t);if(goal){cam.position.lerp(goal[0],.09);O.target.lerp(goal[1],.09);if(cam.position.distanceTo(goal[0])<.5)goal=null}O.update();R.render(S,cam);requestAnimationFrame(tick)}pose(t);requestAnimationFrame(tick)
+}</script></body></html>

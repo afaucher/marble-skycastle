@@ -1,0 +1,7 @@
+// dump the viewer's real geometry and its motion
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:300,height:260}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('**/cdn.jsdelivr.net/npm/three@0.128.0/**',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync('../view/package/'+r.request().url().split('three@0.128.0/')[1])}));
+let s=fs.readFileSync('../pub/index.html','utf8').replace("let run=","let run=false&&").replace('function tick(','Object.assign(window,{S,m,pose,THREE});function tick(');fs.writeFileSync('../view/t_scene.html',s);await p.goto('file:///home/user/marble/view/t_scene.html');await p.waitForTimeout(3000);
+const o=await p.evaluate(([dt,n])=>{const L=[];S.traverse(o=>{if(o.isMesh)L.push(o)});const key=o=>Object.keys(m).find(k=>m[k]===o.material);const out=L.map(o=>{const g=o.geometry,a=g.attributes.position;return{k:key(o),n:o.name,p:Array.from(a.array,x=>Math.round(x*1e3)/1e3),i:g.index?Array.from(g.index.array):null,m:[]}});
+for(let j=0;j<n;j++){pose(30+j*dt);S.updateMatrixWorld(true);L.forEach((o,q)=>out[q].m.push(o.matrixWorld.elements.map(x=>Math.round(x*1e5)/1e5)))}
+for(const o of out){const f=JSON.stringify(o.m[0]);if(o.m.every(x=>JSON.stringify(x)==f))o.m=[o.m[0]]}return JSON.stringify(out)},[1/24,144]);fs.writeFileSync('../out/scene.json',o);console.log('meshes',JSON.parse(o).length,'bytes',o.length);await b.close()})()

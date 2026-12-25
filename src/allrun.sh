@@ -1,0 +1,1 @@
+~/venv/bin/python castle4.py > /tmp/c4.txt 2>&1; grep -E "cut from (keep|rotunda|tipping)|deck pieces|bodies|MB|Err|rror|columns 1|columns 2|neither'" /tmp/c4.txt | cut -c1-600; ~/venv/bin/python clash_stone.py > /tmp/cs.txt; head -${1:-20} /tmp/cs.txt; python3 build_real.py

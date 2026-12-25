@@ -1,0 +1,33 @@
+# generated or downloaded; the scripts in src/ and sim/ rebuild them
+__pycache__/
+*.pyc
+sim/*.bin
+sim/*.txt
+!sim/b0.txt
+!sim/b1.txt
+sim/balls
+sim/balls2
+sim/Ldone
+style/*
+!style/castle.json
+out/*
+!out/tracks2.npz
+!out/mach_own.json
+!out/mach_full_own.json
+!out/joints.json
+!out/wallpins.json
+!out/gaps.json
+!out/masonry.json
+!out/posts.json
+!out/rec.json
+!out/run.npz
+!out/route.npz
+view/
+cad_dl/
+v12_backup/
+*.zip
+# contains Bambu CyberBrick CAD meshes, not ours to republish
+pub/
+# private printer settings
+config.json
+*.env

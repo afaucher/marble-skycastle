@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marble machine concept</title>
+<meta name="claude:search" content="An orbitable 3D concept of a desktop marble works machine: a central screw elevator, three lifting wheels on the left, three lowering wheels on the right, a piston wave bridge on top and a track that weaves between them. Tap a mechanism to look closely. A kinetic sculpture or rolling ball machine.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e8e4,#1c1d1f);--ink:light-dark(#17181a,#f3f2ee);--soft:light-dark(#55565a,#b4b4b0);--p:light-dark(#fffffff0,#2a2b2ef0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px 16px 0}h1{font-size:26px;line-height:1.05;margin:0;font-weight:600}header p{margin:4px 0 0;color:var(--soft);font-size:14px;max-width:80ch}
+#v{flex:1;position:relative;min-height:0}canvas{display:block;touch-action:none}
+footer{padding:0 16px 14px}#d{min-height:4.4em;margin:0 0 10px;max-width:75ch;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:8px}button{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:var(--p);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:8px}
+button i{width:12px;height:12px;border-radius:50%}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible{outline:3px solid #ee6b21;outline-offset:2px}
+</style></head><body>
+<header><h1>Marble machine concept</h1><p>Drag to orbit, scroll or pinch to zoom. Ball motion here is illustrative, not the physics result. The frame, supports and motors are not drawn yet.</p></header>
+<div id="v"></div><footer><p id="d" aria-live="polite"></p><nav id="n"></nav></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const M=/*DATA*/null,C={up:0xee6b21,down:0x14868c,screw:0xf0b51f,wave:0xcc3344,A:0xa9adb3,B:0x6f8fc4},$=i=>document.getElementById(i),V=(x,y,z)=>new THREE.Vector3(x,z,-y);
+const F=[['all','Whole machine',null,'Two separate circuits. Steel balls go up the left wheels, across the wave, down the right wheels and back. Blue balls ride the central screw, then take the long weave around everything.',[60,-430,150],[0,0,98]],
+['screw','Central elevator',C.screw,'A screw lift in full view. Balls climb the front of a turning spiral, held in line by two fixed rods that bend outward at the top and become the track.',[60,-210,110],[0,0,85]],
+['up','Wheels going up',C.up,'Three geared wheels, each turning opposite to its neighbour. Balls pass from wheel to wheel and climb in an S.',[-150,-230,120],[-72,0,104]],
+['wave','Piston wave',C.wave,'The horizontal section. Fourteen pistons on one camshaft make a travelling wave, and each ball surfs across in a trough.',[40,-170,235],[0,0,180]],
+['down','Wheels going down',C.down,'Three wheels lower the balls in steps. Between each pair, the track leaves, circles the elevator and comes back.',[190,-210,130],[72,0,104]],
+['weave','Weaving track',C.B,'The blue rails slalom in front of one tower and behind the next for three laps, crossing over themselves at the gaps.',[200,-330,300],[0,0,80]]];
+const S=new THREE.Scene,cam=new THREE.PerspectiveCamera(32,1,5,3000),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;$('v').append(R.domElement);
+const O=new THREE.OrbitControls(cam,R.domElement);O.enableDamping=true;O.maxDistance=1200;
+S.add(new THREE.HemisphereLight(0xffffff,0x9a958c,.75));const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-160,380,260);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-190,right:190,top:200,bottom:-190,near:50,far:900});sun.shadow.bias=-.002;S.add(sun);
+const mat=(c,m=.05,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r}),add=(g,m,p=S)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o};
+const base=add(new THREE.BoxGeometry(256,8,116),mat(0x3b3d42,0,.8));base.position.set(-3,-1,0);
+class PL extends THREE.Curve{constructor(p){super();this.q=p}getPoint(t){const n=this.q.length-1,f=Math.min(t*n,n-1e-6),i=Math.floor(f);return this.q[i].clone().lerp(this.q[i+1],f-i)}}
+const rm={A:mat(C.A,.35,.35),B:mat(C.B,.2,.4)};for(const r of M.rails){const p=r.p.map(a=>V(...a));add(new THREE.TubeGeometry(new PL(p),p.length*1,r.r,6),rm[r.track])}
+const W=M.stars.map(s=>{const sh=new THREE.Shape,Rt=s.Rp+s.tip,N=s.N,rn=4.4,c=Math.acos((s.Rp**2+rn**2-Rt**2)/(2*s.Rp*rn));let first=1;
+ for(let i=0;i<N;i++){const a=2*Math.PI*i/N;for(let k=0;k<=12;k++){const t=-c+2*c*k/12,x=s.Rp*Math.cos(a)-rn*Math.cos(a-t),y=s.Rp*Math.sin(a)-rn*Math.sin(a-t);first?(sh.moveTo(x,y),first=0):sh.lineTo(x,y)}}
+ for(let i=0;i<5;i++){const a=2*Math.PI*i/5,h=new THREE.Path,r=s.Rp*.24;h.absarc(Math.cos(a)*s.Rp*.5,Math.sin(a)*s.Rp*.5,r,0,7,true);sh.holes.push(h)}
+ const g=new THREE.Group;add(new THREE.ExtrudeGeometry(sh,{depth:3,bevelEnabled:false,curveSegments:20}),mat(s.name[0]=='U'?C.up:C.down),g).position.z=-1.5;const ax=add(new THREE.CylinderGeometry(3,3,12,24),mat(0xc9ccd0,.7,.3),g);ax.rotation.x=Math.PI/2;g.position.copy(V(...s.c));S.add(g);return[g,s]});
+const sc=new THREE.Group,q=M.screw,h=q.zt-q.zb,sm=mat(C.screw);add(new THREE.CylinderGeometry(q.core,q.core,h+8,40),sm,sc).position.y=(q.zt+q.zb)/2;add(new THREE.CylinderGeometry(13.5,13.5,3,48),sm,sc).position.y=q.floor-1.5;
+{const n=Math.round(h/q.pitch*40),p=[],ix=[];for(let i=0;i<=n;i++){const a=2*Math.PI*i/40,z=q.zb+h*i/n;for(const[r,d]of[[7.5,1],[12.6,1],[12.6,-1],[7.5,-1.6]]){const v=V(r*Math.cos(a),r*Math.sin(a),z+d);p.push(v.x,v.y,v.z)}if(i<n)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4;ix.push(a,b,a+4,b,b+4,a+4)}}
+const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=mat(C.screw);m.side=THREE.DoubleSide;m.flatShading=true;add(g,m,sc)}S.add(sc);
+const w=M.wave,cm=new THREE.Group,wm=mat(C.wave),pm=mat(0xf4efe6);cm.position.copy(V(0,0,w.cz));S.add(cm);const sh=add(new THREE.CylinderGeometry(1.5,1.5,100,20),mat(0xc9ccd0,.7,.3),cm);sh.rotation.z=Math.PI/2;
+const P=w.px.map((x,i)=>{const a=2*Math.PI*(x-w.px[0])/M.L,c=add(new THREE.CylinderGeometry(w.cam,w.cam,3.4,32),wm,cm);c.rotation.z=Math.PI/2;c.position.copy(V(x,w.A*Math.sin(a),w.A*Math.cos(a)));const H=w.top-w.cz-w.cam,g=new THREE.Group;add(new THREE.BoxGeometry(5.4,H,7.6),pm,g).position.y=w.cz+w.cam+H/2;g.position.x=x;S.add(g);return[g,x]});
+const mk=(path,T,m)=>{const n=Math.round(path.dur/T),b=[];for(let i=0;i<n;i++)b.push(add(new THREE.SphereGeometry(4,24,16),m));return{path,T,b}},sets=[mk(M.pathA,M.T,mat(0xd9dde2,.75,.2)),mk(M.pathB,M.TB,mat(0x2456c8,.3,.25))];
+const at=(p,t)=>{let l=0,r=p.length-1;while(r-l>1){const m=(l+r)>>1;p[m][0]<=t?l=m:r=m}const a=p[l],b=p[r],f=b[0]>a[0]?(t-a[0])/(b[0]-a[0]):0;return V(a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f)};
+const seen=M.pathA.p.findIndex(p=>Math.abs(p[1]-M.x0)<.02),tw=M.pathA.p[seen][0];
+function pose(t){for(const s of sets)s.b.forEach((b,i)=>b.position.copy(at(s.path.p,(t+i*s.T)%s.path.dur)));
+ for(const[g,s]of W){const cw=s.name=='U2'?-1:1;const p0=s.name[0]=='U'?(-Math.PI/2):Math.PI/2;g.rotation.z=p0-cw*2*Math.PI*t/(s.N*M.T)}
+ // flight sits 5 mm under each climbing ball at the front
+ const zb=M.zf-4.9;const a=-Math.PI/2-2*Math.PI*(zb-q.zb)/q.pitch;sc.rotation.y=a-2*Math.PI*t/M.TB;
+ const ph=2*Math.PI*(t-tw)/M.T+Math.PI-2*Math.PI*(w.px[0]-M.x0)/M.L;cm.rotation.x=ph;for(const[g,x]of P)g.position.y=w.A*Math.cos(ph-2*Math.PI*(x-w.px[0])/M.L)}
+let goal=null,cur=0;const fit=()=>Math.max(1,1.05/cam.aspect);
+function look(i,now){cur=i;const f=F[i],T=V(...f[5]),p=V(...f[4]).sub(T).multiplyScalar(fit()).add(T);$('d').textContent=f[3];[...$('n').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));if(now){cam.position.copy(p);O.target.copy(T);O.update()}else goal=[p,T]}
+F.forEach((f,i)=>{const b=document.createElement('button');b.id='b-'+f[0];if(f[2]){const s=document.createElement('i');s.style.background='#'+f[2].toString(16).padStart(6,'0');b.append(s)}b.append(f[1]);b.onclick=()=>look(i);$('n').append(b)});
+let run=!matchMedia('(prefers-reduced-motion:reduce)').matches;const pb=document.createElement('button');pb.id='play';pb.textContent=run?'Pause':'Play';pb.onclick=()=>{run=!run;pb.textContent=run?'Pause':'Play'};$('n').append(pb);
+O.addEventListener('start',()=>goal=null);let t=3,l=0;
+const size=()=>{const e=$('v');R.setSize(e.clientWidth,e.clientHeight);cam.aspect=e.clientWidth/e.clientHeight;cam.updateProjectionMatrix()};size();look(0,1);const ro=new ResizeObserver(()=>{size();if(!goal&&cur==0)look(0,1)});ro.observe($('v'));
+function tick(n){const dt=Math.min(.05,(n-l)/1000);l=n;if(run)t+=dt;pose(t);if(goal){cam.position.lerp(goal[0],.09);O.target.lerp(goal[1],.09);if(cam.position.distanceTo(goal[0])<.5)goal=null}O.update();R.render(S,cam);requestAnimationFrame(tick)}pose(t);requestAnimationFrame(tick)
+}</script></body></html>

@@ -1,0 +1,1 @@
+(timeout 100 ~/venv/bin/python clash_stone.py > /tmp/cs.txt 2>&1 & for w in back middle front frame; do timeout 100 ~/venv/bin/python printcheck.py $w 72 > /tmp/pc_$w.txt 2>&1 & done; wait); sed -n '/HITS/,/gap/p' /tmp/cs.txt | cut -c1-200; for w in back middle front frame; do grep -E "size|starts|over the" /tmp/pc_$w.txt | cut -c1-330; done
