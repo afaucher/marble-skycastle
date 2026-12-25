@@ -31,3 +31,4 @@ pub/
 # private printer settings
 config.json
 *.env
+sim/balls3

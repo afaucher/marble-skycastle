@@ -22,7 +22,7 @@ Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8
 3. Tipping arms: `tip_stand.stl`, `tip_forks.stl`, `tip_arms.stl` (small supports for the arms only), with 8 mm steel balls and two 2 x 12 mm dowels
 4. Fits plate: `fits.stl`, bearing seats, shafts, dowels, keys and the screw's bearing ring at several gaps (more dots = looser)
 5. Camshaft and steps: `cam_frame.stl`, `cam_parts.stl` (`cam_rig.py`, `sim/crank_sim.py` drives it only by a push on the crank handle)
-6. Lifting wheels: in progress
+6. Lifting wheels: `wheel_frame.stl`, `wheel_parts.stl` (`wheel_rig.py`; `sim/wheel_crank.py` drives it only by a push on the crank handle). To carry over to the castle: hand-off rails 2.6 mm from centre at radius 33.7 (the old shape jams with rough plastic), plain 3.8 mm wheels, wheel 2 set 2 degrees ahead, funnel at the way in, no arm closer than 5.6 mm to the centre plane where balls pass. The same shape between wheels 2 and 3 is not simulated yet
 7. Motor and base gears: `drive_frame.stl`, `drive_parts.stl` (`drive_rig.py`; `sim/drive_sim.py` drives it from the crank or the motor pinion). To carry over to the castle: bearing seats 24.32 mm across (a printed 24.15 mm seat was a very tight push fit), C-clips with real snap lips, the worm pair's 30 degree flanks and shorter teeth
 
 The machine runs on steel balls. To carry over to the castle: fork tongues that run to the top face (as in `tip_rig.py`), so the forks print flat.
