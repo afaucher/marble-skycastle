@@ -26,6 +26,15 @@ def rows():
     for j,g in enumerate(GV):
         for i,d in enumerate(SL): r.append((d,g,(j*len(SL)+i)*PITCH+j*4.))
     return r
+def num(t,h=8.):
+    from matplotlib.textpath import TextPath; from matplotlib.font_manager import FontProperties
+    p=TextPath((0,0),t,size=h*1.35,prop=FontProperties(family='DejaVu Sans',weight='bold')).to_polygons(); return CS([[tuple(map(float,v)) for v in q[:-1][::-1]] for q in p])
+def plate():
+    o=[lane(d,g).translate([0,y,0]) for d,g,y in rows()]; xe,ye=XY[-1]; ys=[y for *_,y in rows()]
+    o.append(M.cube([13.,ys[-1]-ys[0]+12.,1.2]).translate([xe+6.,ye-6.,0])); o.append(M.cube([10.,ys[-1]-ys[0]+12.,1.2]).translate([-8.,-6.,0]))      # flat strips tie the lanes together
+    for d,g,y in rows():
+        q=num(str(d)).rotate(90); b=q.bounds(); o.append(M.extrude(q,.8).translate([xe+10.2-b[0],ye+y-(b[1]+b[3])/2,1.1]))
+        if g==20: o.append(M.cube([1.2,8.,.8]).translate([xe+17.6,ye+y-4.,1.1]))      # a bar beside the number marks the flatter groove
+    return M.batch_boolean(o,OP)
 if __name__=='__main__':
-    print('lane length %.0f'%S_[-1],'sideways',XY[-1].round(1))
-    m=M.batch_boolean([lane(d,g).translate([0,y,0]) for d,g,y in rows()],OP); print([round(v,1) for v in m.bounding_box()],'cm3 %.0f'%(m.volume()/1000),'pieces',len(m.decompose()))
+    m=plate(); t=tm(m); t.export('../testpiece/road_slopes.stl'); n=t.face_normals; c=t.triangles_center; print('size',t.extents.round(1),'cm3 %.0f'%(t.volume/1000),'pieces',len(m.decompose()),'watertight',t.is_watertight,'steep overhang mm2 %.1f'%t.area_faces[(n[:,2]<-.75)&(c[:,2]>.2)].sum(),'heights',[round(cz(d)[0]+1.2,1) for d in SL])

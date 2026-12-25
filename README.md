@@ -16,7 +16,7 @@ Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8
 
 ## Test prints
 1. Screw entry: `screw_v3.stl`, `shaft_v2.stl`, and `steeper_ramp.stl`, which drops into the printed body
-2. Road slopes: in design
+2. Road slopes: `road_slopes.stl`, lanes at 3, 5, 7 and 9 degrees with two groove shapes
 3. Camshaft and steps, 4. tipping arm, 5. lifting wheels, 6. motor and base gears, 7. pins, keys and bearing seats: to do
 
 ## Not in this repository
