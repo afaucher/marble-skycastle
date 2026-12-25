@@ -1,7 +1,7 @@
 """Test 5: six moving steps on a real camshaft, turned through the leaning gear pair. Local frame: x up the 22 degree lane, camshaft axis = x axis.
 Everything a ball or a step touches is kept as a list of convex pieces, so the simulation uses exactly the printed shapes."""
 import sys; from gears import *
-N,P,RC,E,PH0,DPH,A=6,9.,8.5,5.,-46.4,75.,22.; BO=4.2; SK=20.374; GX=-16.5; ZW=-22.
+N,P,RC,E,PH0,DPH,A=6,9.,8.5,5.,-46.4,75.,22.; BO=4.2; SK=20.374+.3; GX=-16.5; ZW=-22.; T0,T1=4.2,26.2      # SK: 0.3 wider than ideal, because the push on the crank squeezes the loose shafts together. T0..T1: the crank shaft's bearing; a short one tilts and locks when the handle is pushed
 SA,CA=np.sin(np.radians(A)),np.cos(np.radians(A)); tz=lambda x,h=ZW:(h-x*SA)/CA      # height of the table under local x
 hul=lambda p:M.hull_points(np.array(p,float)); yz_=lambda Q,x0,x1:M.extrude((lambda c:c if c.area()>0 else CS([Q[::-1]]))(CS([Q])),x1-x0).transform([[0,0,1,x0],[1,0,0,0],[0,1,0,0]])
 def step():      # foot on z=0, castle's shape; the foot is 3.2 wide so the hubs between the cams clear it
@@ -23,7 +23,7 @@ def frame():
     lo=W([(-YB,ZR+4),(YB,ZR+4),(YB,ZR),(29.,-7.4),(29.,-12),(19.,-30),(-19.,-30),(-YB-1,2)],-11.6,-7.6)-W([(-5.,-9.5),(5.,-9.5),(12.,-31),(-12.,-31)],-20,0)
     hi=W([(-YB,ZR+4),(YB,ZR+4),(YB+1,2),(19.,-60),(-19.,-60),(-YB-1,2)],XX+.05,XX+4)-W([(-4.5,-9.5),(4.5,-9.5),(14.,-61),(-14.,-61)],0,90)
     d=np.array([CA,0,-SA]); c=np.array([GX,SK,0.]); R=[0,A,0]; tube=lambda q,a,b:M.extrude(q,b-a).transform([[0,0,1,a],[1,0,0,0],[0,1,0,0]]).rotate(R).translate(c.tolist())
-    lo-=tube(CS.circle(11.8,64),-3.6,3.6); f+=lo+hi+tube(CS.hull(CS.circle(6.2,64)+CS.square([.8,.1]).translate([-.4,8.3])),4.2,12.2); f=f.trim_by_plane([0,0,-1],-ZT); f-=tube(hole(4.45),-9,20)
+    lo-=tube(CS.circle(11.8,64),-3.6,3.6); f+=lo+hi+tube(CS.hull(CS.circle(6.2,64)+CS.square([.8,.1]).translate([-.4,8.3])),T0,T1)+yz_([(7.2,16.),(20.2,-3.),(21.6,-2.2),(7.2,18.6)],-11.6,8.); f=f.trim_by_plane([0,0,-1],-ZT); f-=tube(hole(4.45),-9,T1+9)+tube(CS.circle(11.8,64),-3.6,3.6)
     f-=add([M.extrude(hole(4.45),4+9).transform([[0,0,1,a],[1,0,0,0],[0,1,0,0]]) for a in(-16.,XX-4)])
     f-=box(-60,90,-60,60,-90,ZW-0.).trim_by_plane([0,0,1],-200).translate([0,0,0]) if 0 else M.cube([300,200,100]).translate([-150,-100,-100]).rotate([0,0,0]).translate([0,0,ZW]).rotate([0,A,0])
     for i in range(N-1): 
@@ -38,14 +38,14 @@ def cam(i):
 def pitchgear(sk): return spur(20,1.,9.,B_,-.42,-22.) if sk else spur(20,1.,6.,B_)
 B_=.2
 def camgear(): g=pitchgear(1).translate([0,0,-4.5]).rotate([0,90,0]); return g.translate([GX,0,0])+ax(CS.circle(BO,96),-12.01,-2.05)-ax(dcs(.12),-30,5)
-def drvgear(): g=pitchgear(0).translate([0,0,-3]).rotate([0,90,0]); return g+ax(CS.circle(BO,96),2.99,12.6)-ax(dcs(.12),-9,20)      # own frame, axis = world x
+def drvgear(): g=pitchgear(0).translate([0,0,-3]).rotate([0,90,0]); return g+ax(CS.circle(BO,96),2.99,T1+.4)-ax(dcs(.12),-9,50)      # own frame, axis = world x
 def crank(): a=ax(CS.hull(CS.circle(5.5,48)+CS.circle(3.6,48).translate([0,11.])),-13.,-9.)+ax(CS.circle(3.,48).translate([0,11.]),-21,-12.9); return a-ax(dcs(.08),-30,9)
 spacer=lambda:ax(CS.circle(4.5,48),-8.95,-3.05)-ax(dcs(.12),-30,9)
 collar=lambda x0:ax(CS.circle(6.2,6),x0,x0+4)-ax(dcs(.05),x0-5,x0+9)
-def shafts(): return ax(dcs(),-20.9,XX+4+.75+4.4),ax(dcs(),-13,17.2)
+def shafts(): return ax(dcs(),-20.9,XX+4+.75+4.4),ax(dcs(),-13,T1+5.)
 drvpose=lambda m,q=0.:m.rotate([float(q),0,0]).rotate([0,A,0]).translate([GX,SK,0])
 if __name__=='__main__':
-    F=frame(); S=[add(step())]*N; G=camgear(); D=drvgear(); C=[cam(i).translate([i*P,0,0]) for i in range(N)]; K=crank(); s1,s2=shafts(); c1=collar(XX+4.75); c2=collar(12.9)
+    F=frame(); S=[add(step())]*N; G=camgear(); D=drvgear(); C=[cam(i).translate([i*P,0,0]) for i in range(N)]; K=crank(); s1,s2=shafts(); c1=collar(XX+4.75); c2=collar(T1+.7)
     print('frame pieces',len(F.decompose()),[round(q.volume(),1) for q in F.decompose()],np.round(F.bounding_box(),1).tolist(),'cm3 %.1f'%(F.volume()/1000)); print('upper wall',XX+.05,XX+4,'collar from',XX+4.75,'last cam hub ends',(N-1)*P+13.4)
     turn=add(C)+s1+G+c1; w=[];st=[]
     ph=0.

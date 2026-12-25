@@ -21,7 +21,7 @@ Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8
 2. Road slopes: `road_slopes.stl`, lanes at 3, 5, 7 and 9 degrees with two groove shapes
 3. Tipping arms: `tip_stand.stl`, `tip_forks.stl`, `tip_arms.stl` (small supports for the arms only), with 8 mm steel balls and two 2 x 12 mm dowels
 4. Fits plate: `fits.stl`, bearing seats, shafts, dowels, keys and the screw's bearing ring at several gaps (more dots = looser)
-5. Camshaft and steps: `cam_frame.stl`, `cam_parts.stl` (`cam_rig.py`, physics in `sim/cam_sim.py`)
+5. Camshaft and steps: `cam_frame.stl`, `cam_parts.stl` (`cam_rig.py`, `sim/crank_sim.py` drives it only by a push on the crank handle)
 6. Lifting wheels, 7. motor and base gears: in progress
 
 The machine runs on steel balls. To carry over to the castle: fork tongues that run to the top face (as in `tip_rig.py`), so the forks print flat.
