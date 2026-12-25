@@ -12,7 +12,9 @@ def bar(L,notch=(),head=2.):             # 5 mm shaft with two flats, lying on a
     m=(cyl(2.5,0,L,n=64)^box(-20,20,-2,2,-1,L+1))+box(-4.5,4.5,-2,2,0,head)
     for z in notch: m-=box(1.7,9,-9,9,z,z+1.9)+box(-9,-1.7,-9,9,z,z+1.9)
     return m
-def clip(): return cyl(4.4,0,1.6,n=48)-box(-1.73,1.73,-2.08,2.12,-1,3)-CS([[(-1.66,2.),(1.66,2.),(2.6,5.),(-2.6,5.)]]).extrude(4.).translate([0,0,-1])      # snaps over the notch
+def clip():      # C-clip: snaps over the 3.4 x 4 notch. Lips reach 0.15 mm a side past the notch; slits beside the seat make the arms long enough to bend (about 2% strain)
+    c=cyl(4.4,0,1.6,n=64)-box(-1.78,1.78,-2.08,2.14,-1,3)-box(-1.78,-1.2,-3.05,0,-1,3)-box(1.2,1.78,-3.05,0,-1,3)
+    return c-M.extrude(CS([[(-1.55,2.0),(1.55,2.0),(1.55,2.75),(2.7,5.),(-2.7,5.),(-1.55,2.75)]]),4.).translate([0,0,-1])
 def pa30(f,*a):                          # worm pair cut with 30 degree flanks: the thread's underside prints without drooping
     old=gears.PA; gears.PA=np.radians(30)
     try: return f(*a)
@@ -22,16 +24,16 @@ def wheel_(b=BW): return pa30(spur,18,1.,7.,b,0,ms.WH,.7)
 # ---- main shaft parts, each built standing on its print face (z=0)
 def g_motor():  return spur(42,.8,5.,B)+cyl(6.,4.99,GX0-(XB+3.5)+4.95,n=64)-bore(9)-add([cyl(3.6,-1,9,x=11*np.cos(a),y=11*np.sin(a),n=40) for a in np.arange(6)*np.pi/3])
 def pinion_shaft_part():                 # crown pinion with the sleeve that fills bearing B; printed pinion down
-    m=spur(12,1.,7.,B)+cyl(5.8,6.99,XB-3.5-(XP+3.5)+6.95,n=64)+cyl(4.44,6.99,XB+3.35-(XP-3.5),n=96); return m-bore(20)
+    m=spur(12,1.,7.,B)+cyl(5.8,6.99,XB-3.5-(XP+3.5)+6.95,n=64)+cyl(4.38,6.99,XB+3.35-(XP-3.5),n=96); return m-bore(20)
 def worm_part():                         # worm, plain neck, sleeve that fills bearing A
-    L=20.; n1=XA-3.5-(XW-10)-.05; n2=XA+3.4-(XW-10); return worm_()+cyl(5.8,L-.01,n1,n=64)+cyl(4.44,L-.01,n2,n=96)-bore(n2)
+    L=20.; n1=XA-3.5-(XW-10)-.05; n2=XA+3.4-(XW-10); return worm_()+cyl(5.8,L-.01,n1,n=64)+cyl(4.38,L-.01,n2,n=96)-bore(n2)
 def crank(R=17.): return M.hull(cyl(6.,0,4.,n=48)+cyl(4.,0,4.,x=0,y=R,n=48))+cyl(3.,3.99,13.,y=R,n=48)-bore(5)
 def motor_pinion():                      # flange behind the teeth runs past the big gear, so the pinion cannot walk off
     return cyl(7.6,0,1.2,n=64)+spur(12,.8,6.2,B)-bore(7,.06,OR,OAF)
 # ---- upright screw stub
 def crownwheel():                        # printed teeth up; here z=0 is its flat back, teeth at +3.1
     c=ms.crownwheel().rotate([180,0,0]).translate([0,0,3.1]); hub=cyl(15.2,0,2.,n=96)-add([cyl(3.6,-1,9,x=10.2*np.cos(a),y=10.2*np.sin(a),n=40) for a in np.arange(6)*np.pi/3]); return (c+hub+cyl(5.,0,3.1,n=48))-bore(4)
-def sleeve(): h=6.9; return cyl(12.5,0,1.6,n=96)+cyl(6.,0,h,n=64)+cyl(4.44,h-.01,h+6.85,n=96)-bore(h+7)
+def sleeve(): h=6.9; return cyl(12.5,0,1.6,n=96)+cyl(6.,0,h,n=64)+cyl(4.38,h-.01,h+6.85,n=96)-bore(h+7)
 def pointer(): return M.hull(cyl(6.,0,2.2,n=48)+cyl(1.2,0,2.2,y=20,n=24))+cyl(6.,0,3.7,n=48)-bore(4)
 # ---- wheel drive shaft
 def wormwheel(): return wheel_()+cyl(5.,6.99,11.3,n=48)-bore(12)
@@ -42,14 +44,14 @@ ZR=-35.2                                 # roof of the wedge windows
 def teard(y0,y1,x,z,r=2.7):              # round hole along y, pointed towards the print's top (-z)
     m=M.cylinder(y1-y0,r,r,48)+M.extrude(CS([[(-r*.7071,r*.7071),(0,r*1.4142),(r*.7071,r*.7071),(0,0)][::-1]]),y1-y0); return m.rotate([90,0,0]).mirror((0,0,1)).translate([x,y1,z])
 def saddle(x,gap,ya=-14.8,yb=14.8):
-    w=gap+2.; U=lambda r,x0,x1:AX(M.cylinder(x1-x0,r,r,128)).translate([x0,0,ZA])+box(x0,x1,-r,r,-99,ZA); y=12.08
-    m=box(x-w/2,x+w/2,ya,yb,-40,TOP)-U(12.08,x-gap/2,x+gap/2)-U(10.9,x-w,x+w); return m-box(x-3.15,x+3.15,-40,40,ZR,-29)-box(x-w,x+w,-7.,7.,-3.2,TOP-2.4)
+    w=gap+2.; U=lambda r,x0,x1:AX(M.cylinder(x1-x0,r,r,128)).translate([x0,0,ZA])+box(x0,x1,-r,r,-99,ZA); y=12.16
+    m=box(x-w/2,x+w/2,ya,yb,-40,TOP)-U(12.16,x-gap/2,x+gap/2)-U(10.9,x-w,x+w); return m-box(x-3.15,x+3.15,-40,40,ZR,-29)-box(x-w,x+w,-7.,7.,-3.2,TOP-2.4)
 def frame():
     P=[saddle(XA,8.),saddle(XB,7.2)]
     P+=[box(XA,XB,s*12.2-2.6,s*12.2+2.6,TOP-5,TOP) for s in(-1,1)]                                                         # rails
-    seat=cyl(14.1,1.,TOP,n=128)+cyl(13.35,-1.9,1.01,n=128); cut=cyl(12.08,-9,TOP-.95,n=128)+cyl(10.6,-9,9,n=96)                                      # bearing goes in from below, lip above it
-    fing=cyl(13.35,-3.9,-1.89,n=128)-cyl(12.08,-9,9,n=128)+(cyl(13.,-3.9,-2.02,n=128)-cyl(11.83,-2.3,-2.01,12.08,n=128)-cyl(11.83,-2.75,-2.29,n=128)-cyl(12.6,-3.91,-2.74,11.83,n=128))
-    slots=add([box(-.9,.9,0,20,-9,2.5).rotate([0,0,a]) for a in(30,90,150,210,270,330)]); P.append(((seat-cut)+fing)-slots); hole=cyl(12.08,-9,TOP-.95,n=128)-cyl(13,-3.95,-1.99,n=64)
+    seat=cyl(14.1,1.,TOP,n=128)+cyl(13.35,-1.9,1.01,n=128); cut=cyl(12.16,-9,TOP-.95,n=128)+cyl(10.6,-9,9,n=96)                                      # bearing goes in from below, lip above it
+    fing=cyl(13.35,-3.9,-1.89,n=128)-cyl(12.16,-9,9,n=128)+(cyl(13.,-3.9,-2.02,n=128)-cyl(11.91,-2.3,-2.01,12.16,n=128)-cyl(11.91,-2.75,-2.29,n=128)-cyl(12.6,-3.91,-2.74,11.91,n=128))
+    slots=add([box(-.9,.9,0,20,-9,2.5).rotate([0,0,a]) for a in(30,90,150,210,270,330)]); P.append(((seat-cut)+fing)-slots); hole=cyl(12.16,-9,TOP-.95,n=128)-cyl(13,-3.95,-1.99,n=64)
     r1=box(XW-7,XA-4.2,-6.9,-3.9,-8.6,TOP)-box(XW+9,XA-7,-9,0,-20,-1)-teard(-9,0,XW,-3.); r2=box(XW-7,XA+3,15.,18.,-8.6,TOP)-box(XW+9,XA-7,9,20,-20,-1)-teard(9,20,XW,-3.)      # ears for the wheel drive shaft
     P+=[r1,r2,box(XA-5,XA+5,14.,18.,TOP-9,TOP)]
     cx0,cx1=F-.15,F+18.15                                                                                                 # gearbox bay

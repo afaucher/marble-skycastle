@@ -57,9 +57,9 @@ def model(drive,mu,swell,dt,ring_mu=.02,CL=.12):
     sg=shaft(MS[0],0,[],2,'ms',4); Lm=MS[0]; end=HD-Lm; P=[(2.5*np.cos(a),2.5*np.sin(a)) for a in np.radians(np.r_[np.linspace(-53.13,53.13,12),np.linspace(126.87,233.13,12)])]
     s=G([(x,y,z) for x,y in P for z in(end,HD)],4,8,' name="ms"')+f'<geom type="box" size="4.5 2 1" pos="0 0 {HD-1}" contype="4" conaffinity="9" density="0" name="ms_head"/>'+''.join(cy(4.4,z,z+1.6,4,9 if k!='c2' else 8,'ms_'+k) for k,z in(('c1',XP-5.25),('c2',XA+3.6),('c3',XW-11.7),('c6',CK+4.05),('c7',CK-1.7)) if drive=='crank' or k in('c1','c2','c3'))+mass(2.3,end,HD); bod('ms',am,0,s)
     pt,b1=teeth(spur(12,1.,7.,b-2.13*swell),12,0,7.,2); x0=XP-3.5
-    bod('pinion',am,0,''.join(G(ws(V,x0),16,32) for V in pt)+bore_(x0,XB+3.35)+cy(5.8,x0+7.1,XB-3.55,2,1,'pin_hub')+cy(4.44,x0+7.1,XB+3.35,2,1)+mass(5.,x0,XB-3.5))
+    bod('pinion',am,0,''.join(G(ws(V,x0),16,32) for V in pt)+bore_(x0,XB+3.35)+cy(5.8,x0+7.1,XB-3.55,2,1,'pin_hub')+cy(4.38,x0+7.1,XB+3.35,2,1)+mass(5.,x0,XB-3.5))
     x0=XW-10; bw=BW-2.31*swell; n1=XA-3.55; n2=XA+3.4
-    bod('worm',am,0,''.join(G(ws(V,x0),64,128) for V in thread(bw))+bore_(x0,n2)+cy(4.44,n1,n2,2,1)+mass(5.6,x0,n1))
+    bod('worm',am,0,''.join(G(ws(V,x0),64,128) for V in thread(bw))+bore_(x0,n2)+cy(4.38,n1,n2,2,1)+mass(5.6,x0,n1))
     gt,b2=teeth(spur(42,.8,5.,b),42,0,5.,1); hub=XB+3.55
     bod('gear42',am,0,(''.join(G(ws(V,GX0),256,512) for V in gt) if drive=='motor' else '')+bore_(hub,GX1)+cy(6.,hub,GX0+.1,2,1,'g42_hub')+mass(15.,GX0,GX1))
     if drive=='crank': bod('crank',am,0,bore_(CK,CK+4)+mass(5.5,CK,CK+4)+mass(5.,CK,CK+4,0,-8.5)+mass(3.,CK-9,CK+4,0,-17.))
@@ -67,7 +67,7 @@ def model(drive,mu,swell,dt,ring_mu=.02,CL=.12):
     f0=f'euler="0 0 {pc}"'
     bod('stub',f0,0,G([(x,y,z) for x,y in P for z in(-14.05,12.35)],4,8,' name="st"')+'<geom type="box" size="4.5 2 1" pos="0 0 -13.05" contype="4" conaffinity="8" density="0" name="st_head"/>'+cy(6.,5.12,6.6,2|4,9,'st_pointer')+mass(2.3,-14,12)+mass(6.,5.1,8.8))
     ct_,b3=crownteeth(cr if swell==0 else cr); bod('crown',f0,0,''.join(G(V,32,16) for V in ct_)+bore_(-12.,-8.9)+facets(11.4,-10.5,-8.9,[(t,1.5,0) for t in range(0,360,15)],1.5,8,13)+mass(14.,-12,-9.5))
-    bod('sleeve',f0,0,bore_(-8.9,4.85)+facets(11.4,-8.9,-7.3,[(t,1.5,0) for t in range(0,360,15)],1.5,8,13)+cy(6.,-8.9,-2.0,2,1,'sl_flange')+cy(4.44,-2.1,4.85,2,1)+mass(5.,-8.9,4.8))
+    bod('sleeve',f0,0,bore_(-8.9,4.85)+facets(11.4,-8.9,-7.3,[(t,1.5,0) for t in range(0,360,15)],1.5,8,13)+cy(6.,-8.9,-2.0,2,1,'sl_flange')+cy(4.38,-2.1,4.85,2,1)+mass(5.,-8.9,4.8))
     f0=f'pos="{XW} 0 -3" euler="-90 0 0"'; q=np.radians(-pw); wq='pos="%g 0 -3" quat="%.8f %.8f %.8f %.8f"'%(XW,*qmul((np.cos(np.radians(pw)/2),0,np.sin(np.radians(pw)/2),0),(np.cos(-np.pi/4),np.sin(-np.pi/4),0,0)))
     bod('wshaft',wq,0,G([(x,y,z) for x,y in P for z in(-9.05,-9.05+WS[0])],4|2,9,' name="ws"')+'<geom type="box" size="4.5 2 1" pos="0 0 -8.05" contype="6" conaffinity="9" density="0" name="ws_head"/>'+cy(4.4,18.2,19.8,6,9,'ws_clip')+mass(2.3,-9,13))
     wt,b4=teeth(wheel_(bw),18,float(np.degrees(7*np.tan(np.radians(ms.WH))/(9/np.cos(np.radians(ms.WH))))),7.,4); bod('wwheel',wq,0,''.join(G(ws(V,-3.5),128,64) for V in wt)+bore_(-3.5,7.8)+mass(8.5,-3.5,3.5))
