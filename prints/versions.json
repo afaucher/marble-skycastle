@@ -160,5 +160,16 @@
     "Only the changed parts, to update a printed wheel_parts_v2: both shafts and 3 clips (1 spare)"
    ]
   ]
+ },
+ "screw_hood": {
+  "v": 1,
+  "sha1": "5c4c51c565b3a84938087abb89a48367ef8348ed",
+  "test": "2 Screw entry",
+  "log": [
+   [
+    1,
+    "First version: closes the open sides and top of the chute so a fast screw cannot throw balls out"
+   ]
+  ]
  }
 }

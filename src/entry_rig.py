@@ -92,6 +92,16 @@ def ramp(split=-50.,**k):
     A=m^box(-9,9,split+.1,0,0,200); B=(m^box(-9,9,-100,split-.1,0,200))      # front, rear
     return A,B.translate([0,0,.0])
 def washer(): return cyl(6.,28,29.5)-cyl(4.65,20,40)
+def keeper(y1=-44.):
+    """Hood that drops onto the printed chute: carries its side walls on up to the cap, so a fast screw cannot throw the ball out sideways, and roofs the first part of the way out. Prints upside down."""
+    zw=ZE+5; zt=CB-.3; g=.15; k=None
+    for q in(-1,1):
+        m=box(*sorted((q*WI,q*(WO+g+2.))),y1,-14.3,zw,zt)+box(*sorted((q*(WO+g),q*(WO+g+2.))),y1,-23.,zw-7.,zw+.01)      # strip on the wall, skirt outside it (starts clear of the cap)
+        k=m if k is None else k+m
+    ck=(cyl(17.2,ZE-3,zt)-cyl(14.7,0,200))^box(-20,20,-20,-3.3,0,200)      # cheeks: close both sides of the screw between the chute and the back wall, where a rocked rig lets the ball out
+    ck-=box(-WI,WI,-30,0,0,200)+box(-WO-g,WO+g,-30,-14+g,0,zw); k+=ck      # below the wall tops the cheeks hook behind the walls' ends, so the hood cannot slide off; the cap keeps it down
+    k+=yz([(y1,zt),(-23.,zt),(-25.,zt-2.),(y1,zt-2.)],-WI-.1,WI+.1)      # roof, with its front edge sloped so a ball cannot catch on it
+    return k
 def crank():
     z=CB+10.6; c=M.batch_hull([cyl(9,z,z+7),cyl(6.5,z,z+7,y=-42)])+cyl(6,z+7,z+9,4.5,y=-42)+cyl(4.5,z+9,z+27,y=-42)+cyl(4.5,z+27,z+28,3.5,y=-42)
     return c-dbar(SH+.15,FLAT+.15,z-1,z+20)

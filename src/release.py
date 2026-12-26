@@ -4,7 +4,7 @@ A file whose content has not changed keeps its number."""
 import sys,json,hashlib,os,shutil,glob
 R=os.path.dirname(os.path.abspath(__file__))+'/..'; J=R+'/prints/versions.json'
 def load(): return json.load(open(J)) if os.path.exists(J) else {}
-RIG={'cam':'cam','wheel':'wheel','drive':'drive','tip':'tip'}
+RIG={'screw':'screw','cam':'cam','wheel':'wheel','drive':'drive','tip':'tip'}
 _ok={}
 def gate(name):      # no version number without passing check_rigs.py (and its self-test)
     k=name.split('_')[0]

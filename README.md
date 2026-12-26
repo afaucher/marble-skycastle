@@ -24,9 +24,9 @@ The current files are in `prints/`, with a version number in each name; `prints/
 2. Every part on a shaft is pushed both ways with no friction. Something solid must stop it within its limit.
 3. The pieces in the STL must be the pieces that were checked.
 
-It also tests itself on the camshaft that slipped out of its frame (`cam_parts` v4) and must refuse it for both faults. A new rig needs an entry in `RIGS`. Not covered: the castle, the screw entry test, bending, clip strength and print accuracy.
+It also tests itself on the camshaft that slipped out of its frame (`cam_parts` v4) and must refuse it for both faults. A new rig needs an entry in `RIGS`. Not covered: the castle, the first screw entry parts (only the hood is checked), bending, clip strength and print accuracy.
 
-1. Screw entry: `screw_v3.stl`, `shaft_v2.stl`, and `steeper_ramp.stl`, which drops into the printed body
+1. Screw entry: `screw_v3.stl`, `shaft_v2.stl`, and `steeper_ramp.stl`, which drops into the printed body, and `screw_hood.stl`. Turned fast, the screw threw balls out sideways beside itself near the top (seen on the bench, repeated in `sim/fast_screw.py` with the rig rocked 10 degrees at 240 rpm). To carry over to the castle: side walls at the screw's top that run all the way up and round to the back wall
 2. Road slopes: `road_slopes.stl`, lanes at 3, 5, 7 and 9 degrees with two groove shapes
 3. Tipping arms: `tip_stand.stl`, `tip_forks.stl`, `tip_arms.stl` (small supports for the arms only), with 8 mm steel balls and two 2 x 12 mm dowels
 4. Fits plate: `fits.stl`, bearing seats, shafts, dowels, keys and the screw's bearing ring at several gaps (more dots = looser)

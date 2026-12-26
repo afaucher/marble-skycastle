@@ -5,6 +5,7 @@ Print the file listed here. A higher number in the same name replaces every lowe
 | Test | File | What changed in this version |
 |---|---|---|
 | 1 Fits plate | `fits_v3.stl` | Looser bearing seats and sleeves, clips that snap, a notched shaft to try them on |
+| 2 Screw entry | `screw_hood_v1.stl` | First version: closes the open sides and top of the chute so a fast screw cannot throw balls out |
 | 2 Screw entry | `steeper_ramp_v1.stl` | First version |
 | 3 Road slopes | `road_slopes_v1.stl` | First version |
 | 4 Camshaft | `cam_fix_v1.stl` | Only the changed parts, to update a printed cam_parts_v4: cam 6, both shafts, 4 clips (2 spare) |
@@ -22,6 +23,7 @@ Print the file listed here. A higher number in the same name replaces every lowe
 ## History
 
 - `fits` v3: Looser bearing seats and sleeves, clips that snap, a notched shaft to try them on
+- `screw_hood` v1: First version: closes the open sides and top of the chute so a fast screw cannot throw balls out
 - `steeper_ramp` v1: First version
 - `road_slopes` v1: First version
 - `cam_fix` v1: Only the changed parts, to update a printed cam_parts_v4: cam 6, both shafts, 4 clips (2 spare)

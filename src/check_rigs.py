@@ -77,7 +77,10 @@ def rig_tip():
     import tip_rig as t; P={'stand':t.body,'fork 1':t.forks[0],'fork 2':t.forks[1],'arm 1':t.pose(0,10.),'arm 2':t.pose(1,10.),'dowel 1':t.pins[0],'dowel 2':t.pins[1]}
     return dict(parts=P,fixed=['stand','fork 1','fork 2'],shafts=[(['arm 1'],(0,1,0),2.),(['arm 2'],(0,1,0),2.)],meshing=[],stls=['tip_stand','tip_forks','tip_arms'],bought=['dowel 1','dowel 2'],
       excuse={},notes=['dowels are held by a press fit only: 2.2 mm hole, measured on the fits plate, needs a tool','forks pull out of the stand by hand on purpose'])
-RIGS=dict(cam=rig_cam,wheel=rig_wheel,drive=rig_drive,tip=rig_tip)
+def rig_screw():
+    import entry_rig as e; P=e.parts(); P['hood']=e.keeper(); P['low bearing'],P['top bearing']=e.brgs()
+    return dict(parts=P,fixed=['body','cap'],shafts=[(['hood'],(0,1,0),1.),(['hood'],(0,0,1),1.)],meshing=[],stls=['screw_hood'],bought=[k for k in P if k!='hood'],excuse={},notes=['only the hood is new here; the cap lifts off by hand on purpose'])
+RIGS=dict(screw=rig_screw,cam=rig_cam,wheel=rig_wheel,drive=rig_drive,tip=rig_tip)
 def selftest():      # the camshaft that slipped out of its frame (cam_parts v4): the gate must refuse it for both reasons
     import cam_rig as c; r=rig_cam(); P=r['parts']; P['cam 6']=c.cam(5).translate([5*c.P,0,0])+c.ax(CS.circle(c.BO,96)-c.dcs(c.EASY),54.,58.4)
     P['long shaft']=c.ax(c.dcs(),-20.9,58.75); a=any('cam 6' in x and 'hex 1' in x for x in together(P)); P.pop('hex 1'); P.pop('clip 1'); P['cam 6']=c.cam(5).translate([5*c.P,0,0])
