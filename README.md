@@ -5,6 +5,8 @@ Three lifting wheels, a screw, a camshaft staircase and four tipping arms move 8
 
 **Status:** design in progress. The castle has not been printed yet. Mechanisms are being tested one at a time.
 
+**[PLAN.md](PLAN.md)** has the current plan, where each test stands, known issues, parts and download links.
+
 ## Folders
 | Folder | What is in it |
 |---|---|
