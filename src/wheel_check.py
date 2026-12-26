@@ -1,6 +1,6 @@
 """Clearance, turning, fitting and print checks of the wheel rig, then its meshes for the ball simulation."""
 import sys; from wheel_rig import *; from gears import profile; from multiprocessing import Pool
-D=build(); S=add([D[k] for k in('frame','cover','f1','f2')]); A1=add([D[k] for k in('w1','g1','s1','crank')]); A2=add([D[k] for k in('w2','g2','s2','collar')])
+D=build(); S=add([D[k] for k in('frame','cover','f1','f2')]); A1=add([D[k] for k in('w1','g1','s1','crank','clip1')]); A2=add([D[k] for k in('w2','g2','s2','collar','clip2')])
 def pose(i,a,dx=0,dz=0,dy=0,tilt=(0,0)):
     cz=(C1,C2)[i]; m=turn((A1,A2)[i],cz,a); 
     if any(tilt): m=m.translate([-UX,1,-cz]).rotate([tilt[0],0,tilt[1]]).translate([UX,-1,cz])
@@ -25,9 +25,9 @@ if __name__=='__main__':
             a=p.rotate(3+float(s)); fr=[l for l in np.arange(-1.5,1.51,.05) if (a^q.rotate(float(-s+l)).translate([0,60+dc])).area()<1e-4]; w.append((min(fr),max(fr)) if fr else None)
         print('gears, centres %+.1f:'%dc,'JAM' if None in w else 'free play %.2f..%.2f mm'%(min(b-a_ for a_,b in w)*np.radians(1)*30,max(b-a_ for a_,b in w)*np.radians(1)*30))
     fr,cv=D['frame'],D['cover']; w=lambda m,o,y:max((m.translate([0,float(t),0])^o).volume() for t in np.linspace(0,y,25))
-    print('fitting: shafts from behind %.3f | gears %.3f | wheels from the front %.3f | cover %.3f | crank, collar %.3f | feet up %.3f'%(w(D['s1']+D['s2']+D['g1']+D['g2'],fr,40),0,w(D['w1']+D['w2'],fr,-30),w(cv,fr+D['w1']+D['w2']+D['s1']+D['s2'],-30),w(D['crank']+D['collar'],cv+fr,-30),max(((D['f1']+D['f2']).translate([0,0,-float(t)])^(fr+cv)).volume() for t in np.linspace(0,12,9))))
+    print('fitting: shafts from behind %.3f | gears %.3f | wheels from the front %.3f | cover %.3f | crank, collar %.3f | feet up %.3f'%(w(D['s1']+D['s2']+D['g1']+D['g2'],fr,40),0,w(D['w1']+D['w2'],fr,-30),w(cv,fr+D['w1']+D['w2']+D['s1']+D['s2'],-30),w(D['crank']+D['collar']+D['clip1']+D['clip2'],cv+fr,-30),max(((D['f1']+D['f2']).translate([0,0,-float(t)])^(fr+cv)).volume() for t in np.linspace(0,12,9))))
     up=dict(frame=[90,0,0],cover=[-90,0,0],w1=[-90,0,0],w2=[-90,0,0],g1=[90,0,0],g2=[90,0,0],s1=None,s2=None,collar=[-90,0,0],crank=[90,0,0],f1=[0,90,0],f2=[0,90,0]); PR={}
-    up['frame']=[-90,0,0]; up['cover']=[90,0,0]; up['w1']=up['w2']=[90,0,0]; up['crank']=up['collar']=[-90,0,0]
+    up['frame']=[-90,0,0]; up['cover']=[90,0,0]; up['w1']=up['w2']=[90,0,0]; up['crank']=up['collar']=up['clip1']=up['clip2']=[-90,0,0]
     for n,r in up.items():
         m=D[n] if r is not None else D[n].rotate([0,90,0]); m=flat(m.rotate(r) if r else m); PR[n]=m; t=tm(m); nz=t.face_normals[:,2]; c=t.triangles_center[:,2]; k=(nz<-.75)&(c>.05); a=t.area_faces[k]; o=np.argsort(-a)[:4]
         base=t.area_faces[(nz<-.99)&(c<.05)].sum(); print('%-7s %s closed %s on bed %.0f mm2, undersides flatter than 41 deg: %.1f mm2'%(n,t.extents.round(1).tolist(),t.is_watertight,base,a.sum()),[(t.triangles_center[k][j].round(1).tolist(),round(a[j],1)) for j in o])

@@ -70,13 +70,17 @@
   ]
  },
  "wheel_parts": {
-  "v": 2,
-  "sha1": "372720666b5e04aeea8c1c26e8330bb71a45763b",
+  "v": 3,
+  "sha1": "1a1dec54cf1ad03758ca7dde6848817b61a51c9f",
   "test": "5 Lifting wheels",
   "log": [
    [
     2,
     "Shaft holes sized from the fits plate"
+   ],
+   [
+    3,
+    "Shafts held by a head and a snap clip instead of friction"
    ]
   ]
  },
@@ -143,6 +147,17 @@
    [
     1,
     "Only the changed parts, to update a printed cam_parts_v4: cam 6, both shafts, 4 clips (2 spare)"
+   ]
+  ]
+ },
+ "wheel_fix": {
+  "v": 1,
+  "sha1": "1a271595a0b24894c63d33536312a4c8b0f9335c",
+  "test": "5 Lifting wheels",
+  "log": [
+   [
+    1,
+    "Only the changed parts, to update a printed wheel_parts_v2: both shafts and 3 clips (1 spare)"
    ]
   ]
  }

@@ -4,7 +4,17 @@ A file whose content has not changed keeps its number."""
 import sys,json,hashlib,os,shutil,glob
 R=os.path.dirname(os.path.abspath(__file__))+'/..'; J=R+'/prints/versions.json'
 def load(): return json.load(open(J)) if os.path.exists(J) else {}
+RIG={'cam':'cam','wheel':'wheel','drive':'drive','tip':'tip'}
+_ok={}
+def gate(name):      # no version number without passing check_rigs.py (and its self-test)
+    k=name.split('_')[0]
+    if k not in RIG: print(name,': not a mechanism, no assembly check'); return True
+    if k not in _ok: import check_rigs; _ok[k]=check_rigs.check(k) and check_rigs.selftest()
+    if _ok[k] and name.endswith('_fix'):      # a plate with only some of the parts: each piece must be one the check has seen
+        import check_rigs; q=check_rigs.RIGS[k](); q=check_rigs.unknown(q['parts'],name); [print('       FAIL:',x) for x in q]; return not q
+    return _ok[k]
 def release(name,note,test='',n=None):
+    if not gate(name): sys.exit(name+' NOT released: it fails the assembly check above')
     V=load(); src=f'{R}/testpiece/{name}.stl'; h=hashlib.sha1(open(src,'rb').read()).hexdigest(); v=V.get(name)
     if v and v['sha1']==h: print(name,'unchanged, still v%d'%v['v']); return
     n=n or (v['v']+1 if v else 1); log=(v or {}).get('log',[])+[[n,note]]

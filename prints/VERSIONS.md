@@ -10,8 +10,9 @@ Print the file listed here. A higher number in the same name replaces every lowe
 | 4 Camshaft | `cam_fix_v1.stl` | Only the changed parts, to update a printed cam_parts_v4: cam 6, both shafts, 4 clips (2 spare) |
 | 4 Camshaft | `cam_frame_v2.stl` | Longer crank bearing, gears 0.3 mm further apart |
 | 4 Camshaft | `cam_parts_v5.stl` | Shorter cam 6 so the hex collar fits, headed shafts and snap clips so nothing is held by friction alone |
+| 5 Lifting wheels | `wheel_fix_v1.stl` | Only the changed parts, to update a printed wheel_parts_v2: both shafts and 3 clips (1 spare) |
 | 5 Lifting wheels | `wheel_frame_v2.stl` | Shaft holes 0.1 mm wider, from the fits plate |
-| 5 Lifting wheels | `wheel_parts_v2.stl` | Shaft holes sized from the fits plate |
+| 5 Lifting wheels | `wheel_parts_v3.stl` | Shafts held by a head and a snap clip instead of friction |
 | 6 Tipping arms | `tip_arms_v2.stl` | Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel |
 | 6 Tipping arms | `tip_forks_v2.stl` | Dowel holes 2.2 mm so the dowel can be pressed in |
 | 6 Tipping arms | `tip_stand_v2.stl` | Slimmer |
@@ -27,8 +28,10 @@ Print the file listed here. A higher number in the same name replaces every lowe
 - `cam_frame` v2: Longer crank bearing, gears 0.3 mm further apart
 - `cam_parts` v4: Steps have 45 degree undersides instead of flat ledges (v3: shaft holes sized from the fits plate)
 - `cam_parts` v5: Shorter cam 6 so the hex collar fits, headed shafts and snap clips so nothing is held by friction alone
+- `wheel_fix` v1: Only the changed parts, to update a printed wheel_parts_v2: both shafts and 3 clips (1 spare)
 - `wheel_frame` v2: Shaft holes 0.1 mm wider, from the fits plate
 - `wheel_parts` v2: Shaft holes sized from the fits plate
+- `wheel_parts` v3: Shafts held by a head and a snap clip instead of friction
 - `tip_arms` v2: Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel
 - `tip_forks` v2: Dowel holes 2.2 mm so the dowel can be pressed in
 - `tip_stand` v2: Slimmer

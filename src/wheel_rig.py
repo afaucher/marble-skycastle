@@ -81,18 +81,21 @@ def gear(i):
     g=g.translate([UX,GY,cz]) ; web=ycyl(UX,cz,27.2,0,30,96)-ycyl(UX,cz,5.6,0,30,64)-add([bar(pol(cz,4,d+a),pol(cz,28,d+a),3.,GY,GY+2.6) for a in range(0,360,72)])
     return g-web-key(cz,GRIP,0,30,d)-ycyl(*pol(cz,28.,d),.7,GY+4.2,20,16)
 def shaft(i):
-    cz=(C1,C2)[i]; d=(90,-90)[i]; s=dbar2(2.5,4.,28.9); s=s+(box(-5,5,-2,2,0,2.6)); s=s.rotate([90,0,0])      # along -y from its head
+    cz=(C1,C2)[i]; d=(90,-90)[i]; n=16.3-(-14.45,-13.45)[i]; s=dbar2(2.5,4.,n+3.8)-box(1.7,9,-9,9,n-.07,n+1.83)-box(-9,-1.7,-9,9,n-.07,n+1.83); s=s+(box(-5,5,-2,2,0,2.6)); s=s.rotate([90,0,0])      # along -y from its head
     return s.rotate([0,-float(d),0]).translate([UX,16.3,cz])
+def clip_(i):      # snap clip in front of the crank / collar, so nothing is held by friction alone
+    from drive_rig import clip
+    cz=(C1,C2)[i]; d=(90,-90)[i]; return clip().rotate([90,0,0]).rotate([0,-float(d),0]).translate([UX,(-14.45,-13.45)[i],cz])
 def collar(): return ycyl(UX,C2,5.,-13.4,-8.6,64)-key(C2,GRIP,-20,0,-90)
 def crank():
-    return ycyl(UX,C1,5.5,-14.8,-9.,64)+bar((UX,C1),(UX,C1+22),7,-12.,-9.)+ycyl(UX,C1+22,3.5,-12.,-9.,40)+ycyl(UX,C1+22,3.,-26,-9.,40)-key(C1,GRIP,-20,0,90)
+    return (ycyl(UX,C1,5.5,-14.8,-9.,64)+bar((UX,C1),(UX,C1+22),7,-12.,-9.)+ycyl(UX,C1+22,3.5,-12.,-9.,40)+ycyl(UX,C1+22,3.,-26,-9.,40)-key(C1,GRIP,-20,0,90)).translate([0,.4,0])      # sits .4 from the cover, like the collar
 def foot(x): return box(x-2,x+2,-32,30,0,3.9)+box(x-2,x+2,CF-4,BK+4,0,8.6)-box(x-3,x+3,4.4-.15,BK+.15,3.9,20)-box(x-3,x+3,CF-.15,FF+.15,3.9,20)
 FX=(-98.,-46.)
 def flat(m): b=m.bounding_box(); return m.translate([-b[0],-b[1],-b[2]])
 turn=lambda m,cz,a:m.translate([-UX,0,-cz]).rotate([0,-float(a),0]).translate([UX,0,cz])      # +a = counter-clockwise seen from the front
 def build():
     F=frame(); F=add([q for q in F.decompose() if q.volume()>5]); K=cover(); K=add([q for q in K.decompose() if q.volume()>5])
-    return dict(frame=F,cover=K,w1=wheel(0),w2=wheel(1),g1=gear(0),g2=gear(1),s1=shaft(0),s2=shaft(1),collar=collar(),crank=crank(),f1=foot(FX[0]),f2=foot(FX[1]))
+    return dict(frame=F,cover=K,w1=wheel(0),w2=wheel(1),g1=gear(0),g2=gear(1),s1=shaft(0),s2=shaft(1),collar=collar(),crank=crank(),clip1=clip_(0),clip2=clip_(1),f1=foot(FX[0]),f2=foot(FX[1]))
 if __name__=='__main__':
     D=build()
     for n,m in D.items(): print(n,'pieces',[round(q.volume()) for q in m.decompose()][:4],'cm3 %.1f'%(m.volume()/1000),np.round(m.bounding_box(),1).tolist())
