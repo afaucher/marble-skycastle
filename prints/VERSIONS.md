@@ -7,8 +7,9 @@ Print the file listed here. A higher number in the same name replaces every lowe
 | 1 Fits plate | `fits_v3.stl` | Looser bearing seats and sleeves, clips that snap, a notched shaft to try them on |
 | 2 Screw entry | `steeper_ramp_v1.stl` | First version |
 | 3 Road slopes | `road_slopes_v1.stl` | First version |
+| 4 Camshaft | `cam_fix_v1.stl` | Only the changed parts, to update a printed cam_parts_v4: cam 6, both shafts, 4 clips (2 spare) |
 | 4 Camshaft | `cam_frame_v2.stl` | Longer crank bearing, gears 0.3 mm further apart |
-| 4 Camshaft | `cam_parts_v4.stl` | Steps have 45 degree undersides instead of flat ledges (v3: shaft holes sized from the fits plate) |
+| 4 Camshaft | `cam_parts_v5.stl` | Shorter cam 6 so the hex collar fits, headed shafts and snap clips so nothing is held by friction alone |
 | 5 Lifting wheels | `wheel_frame_v2.stl` | Shaft holes 0.1 mm wider, from the fits plate |
 | 5 Lifting wheels | `wheel_parts_v2.stl` | Shaft holes sized from the fits plate |
 | 6 Tipping arms | `tip_arms_v2.stl` | Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel |
@@ -22,8 +23,10 @@ Print the file listed here. A higher number in the same name replaces every lowe
 - `fits` v3: Looser bearing seats and sleeves, clips that snap, a notched shaft to try them on
 - `steeper_ramp` v1: First version
 - `road_slopes` v1: First version
+- `cam_fix` v1: Only the changed parts, to update a printed cam_parts_v4: cam 6, both shafts, 4 clips (2 spare)
 - `cam_frame` v2: Longer crank bearing, gears 0.3 mm further apart
 - `cam_parts` v4: Steps have 45 degree undersides instead of flat ledges (v3: shaft holes sized from the fits plate)
+- `cam_parts` v5: Shorter cam 6 so the hex collar fits, headed shafts and snap clips so nothing is held by friction alone
 - `wheel_frame` v2: Shaft holes 0.1 mm wider, from the fits plate
 - `wheel_parts` v2: Shaft holes sized from the fits plate
 - `tip_arms` v2: Pivot holes 2.4 mm so the arms swing freely on a 2 mm dowel

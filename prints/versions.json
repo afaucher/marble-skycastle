@@ -44,13 +44,17 @@
   ]
  },
  "cam_parts": {
-  "v": 4,
-  "sha1": "ab9b002b3d3d3d55a27d650adf07a4e78b112fa3",
+  "v": 5,
+  "sha1": "e38f65e8696bf1225b3f09ea55fa08e0079b231b",
   "test": "4 Camshaft",
   "log": [
    [
     4,
     "Steps have 45 degree undersides instead of flat ledges (v3: shaft holes sized from the fits plate)"
+   ],
+   [
+    5,
+    "Shorter cam 6 so the hex collar fits, headed shafts and snap clips so nothing is held by friction alone"
    ]
   ]
  },
@@ -128,6 +132,17 @@
    [
     3,
     "Shaft holes, bearing posts, motor pinion hole and thicker clips, all from the fits plate"
+   ]
+  ]
+ },
+ "cam_fix": {
+  "v": 1,
+  "sha1": "e9c45b824ca941f5d1db49fc3c6056b18728272f",
+  "test": "4 Camshaft",
+  "log": [
+   [
+    1,
+    "Only the changed parts, to update a printed cam_parts_v4: cam 6, both shafts, 4 clips (2 spare)"
    ]
   ]
  }
